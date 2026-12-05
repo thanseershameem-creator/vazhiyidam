@@ -1,0 +1,54 @@
+/* Vazhiyidam premium layer: loyalty club, local SEO guide, polish. Loads after the inline styles. */
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{height:auto}
+.top{transition:box-shadow .2s ease}
+.top.is-scrolled{box-shadow:0 6px 18px #09271914}
+.navlinks a[aria-current="true"]{color:var(--green);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:8px}
+
+.club-section{background:var(--deep);color:#e6eee6}
+.club-section h2{color:var(--cream)}
+.club-section .kicker{color:var(--gold)}
+.club-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.club-lede{color:#cfdccf;max-width:56ch;margin:16px 0 24px;font-size:16px}
+.club-steps{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:14px;counter-reset:step}
+.club-steps li{position:relative;padding:14px 0 0 46px;border-top:1px solid #2e5140;counter-increment:step}
+.club-steps li::before{content:counter(step);position:absolute;left:0;top:13px;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--deep);font:800 14px/30px Manrope,Arial,sans-serif;text-align:center}
+.club-steps strong{display:block;color:var(--cream);font-size:15px}
+.club-steps span{font-size:14px;color:#cfdccf}
+.club-perks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.club-perks>div{border:1px solid #2e5140;border-radius:10px;padding:14px;background:#0e3020}
+.club-perks strong{display:block;color:var(--gold);font-size:14px;margin-bottom:4px}
+.club-perks span{font-size:13px;color:#cfdccf}
+
+.stamp-card{background:var(--cream);color:var(--ink);border-radius:16px;padding:22px;box-shadow:0 24px 60px #00000059}
+.stamp-head{display:flex;justify-content:space-between;gap:12px;font:800 12px/1.2 Manrope,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--green);border-bottom:2px dashed #c9ae6b;padding-bottom:12px;margin-bottom:16px}
+.stamp-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stamp{aspect-ratio:1/1;border-radius:50%;border:2px dashed #b9b29a;display:grid;place-items:center;font:700 14px Manrope,Arial,sans-serif;color:#7d8c82;background:var(--white)}
+.stamp.is-example{background:var(--green);border:2px solid var(--green);color:var(--gold)}
+.stamp-caption{margin-top:14px;font-size:12px;color:var(--muted);text-align:center}
+
+.join-form{background:var(--white);color:var(--ink);border-radius:16px;padding:22px;margin-top:18px}
+.join-form h3{font-family:Fraunces,Georgia,serif;font-size:24px;margin-bottom:6px}
+.join-form label{display:block;font-size:13px;font-weight:800;margin:12px 0 5px}
+.join-form input:not([type=checkbox]),.join-form select{width:100%;font:inherit;padding:12px;border:1px solid #a6b0a3;border-radius:8px;background:#fff;min-height:44px;color:var(--ink)}
+.join-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.join-grid label{margin-top:0}
+.join-form .consent{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:12px;color:var(--muted);margin:14px 0 16px;line-height:1.5}
+.join-form .consent input{width:18px;height:18px;margin:2px 0 0;flex:none}
+.join-form .btn{width:100%}
+.join-form .note{margin-top:10px}
+.club-share{margin-top:16px;font-size:13px;color:#cfdccf;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.club-section .btn.outline{border-color:var(--gold);color:var(--gold);min-height:44px}
+.club-section .btn.outline:hover{background:#efc66c1a}
+
+.seo-section{background:#f4f0e4;border-top:1px solid var(--line)}
+.seo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.seo-grid article{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:20px}
+.seo-grid h3{font:600 21px/1.2 Fraunces,Georgia,serif;margin-bottom:8px}
+.seo-grid p{font-size:14px;color:var(--muted)}
+.keyword-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.keyword-chips span{font-size:12px;font-weight:700;background:#e6efe5;color:var(--green);padding:7px 12px;border-radius:999px}
+
+@media(max-width:900px){.club-grid{grid-template-columns:1fr;gap:32px}.seo-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.seo-grid,.join-grid,.club-perks{grid-template-columns:1fr}.join-form{padding:18px}.stamp-card{padding:18px}.club-share .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
