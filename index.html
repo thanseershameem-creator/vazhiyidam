@@ -744,9 +744,11 @@ function closeCart(){
 function media(m){
   const file = FOOD_IMAGES[m.id];
   const fallback = '<div class="art" style="--a:' + m.tone[0] + ';--b:' + m.tone[1] + '"><span class="ml">' + esc(m.ml) + '</span><span class="en">' + esc(m.en) + '</span></div>';
-  return file
-    ? '<div class="food-photo-wrap" style="--a:' + m.tone[0] + ';--b:' + m.tone[1] + '">' + fallback + '<img class="food-photo" src="assets/' + file + '" alt="' + esc(m.en) + ' — Vazhiyidam Kerala food" loading="lazy" decoding="async" onerror="this.remove()"></div>'
-    : fallback;
+  if (!file) return fallback;
+  const imageUrl = './' + encodeURI(file);
+  return '<div class="food-photo-wrap" style="--a:' + m.tone[0] + ';--b:' + m.tone[1] + '">' + fallback +
+    '<img class="food-photo" src="' + imageUrl + '" alt="' + esc(m.en) +
+    ' — Vazhiyidam Kerala food" loading="lazy" decoding="async" onerror="this.remove()"></div>';
 }
 function controls(m){
   const q = cart[m.id] || 0;
