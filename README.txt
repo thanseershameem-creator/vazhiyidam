@@ -1,36 +1,25 @@
-VAZHIYIDAM — GITHUB PAGES VERSION
-=================================
+VAZHIYIDAM — ONLINE ORDERING WEBSITE (Modern redesign)
 
-This folder is the GitHub Pages version of your Vazhiyidam website.
-It is a static website; no Netlify account is required.
+Deploy this folder to your static host (e.g. Netlify Drop). index.html is the entry point.
+The menu and cart work in the browser. WhatsApp opens a prefilled order request; the customer must tap Send.
+Restaurant staff confirm and handle orders in WhatsApp. This is not a server-based order or payment system.
 
-PUBLISH USING GITHUB (ANDROID OR COMPUTER)
-1. Sign in at https://github.com/ and create a new repository.
-   Suggested repository name: vazhiyidam
-2. Set the repository visibility to Public.
-3. Upload ALL files and folders from this package to the repository root.
-   Important: upload the .github folder and .nojekyll file too.
-4. Commit the files to the main branch.
-5. Open the repository → Settings → Pages.
-6. Under Build and deployment, choose "GitHub Actions".
-7. Open the Actions tab and wait for "Deploy Vazhiyidam website to GitHub Pages" to finish successfully.
-8. Open the published URL shown in Settings → Pages.
+WHAT'S NEW IN THIS VERSION
+- Cleaner modern UI with refined green/gold/cream palette
+- Glass-style sticky header with backdrop blur
+- Slide-over cart drawer (desktop & mobile)
+- Sticky mobile bottom bar for quick cart access
+- Live open/closed status based on IST hours
+- Pill-style category filters and rounded search
+- Softer cards, better spacing, improved touch targets
+- Quantity steppers in cart
+- Same WhatsApp ordering flow and menu-config.js
 
-The included GitHub Actions workflow automatically publishes every new commit
-pushed to the main branch. You do not need to run a build command.
+OWNER SETUP
+1. Edit menu-config.js: set each item price to a number in INR (or leave null for price to confirm), and available to true/false. Keep item IDs unchanged. The WhatsApp number is 919447341699; verify it accepts orders.
+2. Confirm map link, social links, opening hours, menu, pickup and delivery policy. Delivery estimates: ₹20 up to 2 km, ₹30 above 2–3 km, ₹40 above 3–5 km, ₹60 above 5–7 km, above 7 km quote; minimum food subtotal ₹150; free within 2 km on orders ₹499+. Edit delivery policy in menu-config.js and matching visible policy text in index.html if changed.
+3. Confirm the domain and add the canonical URL and social sharing image URLs.
+4. For integrated payments, live inventory, central order dashboard, automatic notifications and real-time tracking, connect a secure backend and a verified payment provider; none are simulated here.
+5. Images are illustrative. Replace with original photos if desired.
 
-MENU UPDATES
-- Edit menu-config.js.
-- Set an item's price to a number in INR, or keep null to display "Ask price".
-- Set available:false to hide an item temporarily.
-- Keep item IDs unchanged.
-
-IMPORTANT
-- This is a static GitHub Pages website. Cart data is stored in each visitor's
-  browser. WhatsApp opens with the order message; the customer must tap Send.
-- No online payment, server-side order storage, admin dashboard, or live stock
-  management is included.
-- After publishing, send the final GitHub Pages URL so the canonical URL,
-  sitemap.xml and robots.txt can be set correctly for search engines.
-- Verify the phone number, menu, prices, opening hours, location and WhatsApp
-  ordering on a mobile phone before launch.
+Privacy: cart IDs and quantities only are saved in localStorage. Customer details remain in the form and are not stored by this static site. They are included in the WhatsApp URL when the user requests an order.
