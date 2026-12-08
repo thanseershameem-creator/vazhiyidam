@@ -4,7 +4,7 @@ Premium, responsive restaurant menu for Vazhiyidam Thattukada & Restaurant in Ch
 
 ## GitHub Pages
 
-The default branch deploys through the GitHub Actions workflow at `.github/workflows/jekyll-gh-pages.yml`. It builds this project with Node.js 24, prepares `pages-site/`, then publishes that static directory to GitHub Pages. The root `CNAME` is copied into the published site for `vazhiyidamthattukada.com`.
+The default branch deploys through the GitHub Actions workflow at `.github/workflows/jekyll-gh-pages.yml`. It builds this project with Node.js 24, prepares `pages-site/`, then publishes that static directory to GitHub Pages. The build writes the `vazhiyidamthattukada.com` CNAME into the published site.
 
 Customers can build a basket and continue to WhatsApp with the order details, where restaurant staff confirm availability, delivery area, total and preparation time. Delivery is free within 5 km on food orders of ₹200 or more; pickup is available for smaller orders.
 
