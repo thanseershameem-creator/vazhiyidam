@@ -5,6 +5,22 @@ const $$ = selector => [...document.querySelectorAll(selector)];
 const money = amount => '₹' + (amount / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
 const checkoutPhone = () => catalog.settings.orderPhone || catalog.settings.phone;
+function currentOrderReference() {
+  const signature = JSON.stringify([...cart]);
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('vzh-order-reference'));
+    if (saved?.signature === signature) return saved.reference;
+  } catch { /* Generate a reference for this basket. */ }
+  const timestamp = Date.now().toString(36).toUpperCase().slice(-6);
+  const random = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, '0');
+  const reference = `VZH-${timestamp}-${random}`;
+  try { sessionStorage.setItem('vzh-order-reference', JSON.stringify({ signature, reference })); } catch { /* The reference remains visible during this visit. */ }
+  return reference;
+}
+function upiPaymentUri(amountPaise) {
+  const params = new URLSearchParams({ pa: catalog.settings.upiId, pn: 'Vazhiyidam', am: (amountPaise / 100).toFixed(2), cu: 'INR', tn: `Order ${currentOrderReference()}`, tr: currentOrderReference() });
+  return 'upi://pay?' + params.toString();
+}
 const statusNames = { requested:'Awaiting restaurant confirmation', accepted:'Accepted', preparing:'In the kitchen', ready:'Ready for pickup', out_for_delivery:'On the way', completed:'Completed', cancelled:'Cancelled' };
 const cartDialog = $('#cart-dialog');
 const memberDialog = $('#member-dialog');
@@ -118,6 +134,7 @@ function renderCart() {
   $('#floating-total').textContent = money(subtotal());
   $('#cart-empty').hidden = Boolean(count);
   checkout.hidden = !count;
+  $('#upi-confirmed').checked = false;
   $('#cart-items').innerHTML = list.map(item => `<div class="cart-line"><div><strong>${escape(item.name)}</strong><small>${money(item.price * item.quantity)}</small></div><div class="quantity"><button type="button" data-change="${item.id}" data-delta="-1" aria-label="Remove one ${escape(item.name)}">−</button><span>${item.quantity}</span><button type="button" data-change="${item.id}" data-delta="1" aria-label="Add one more ${escape(item.name)}">+</button></div></div>`).join('');
   if (!directPurchase) save(cartKey, [...cart]);
   renderTotals();
@@ -134,15 +151,34 @@ function renderTotals() {
   const blocks = Math.max(0, Math.min(maximum, Number(checkout.elements.rewards.value) || 0));
   const discount = blocks * 5000;
   const fee = delivery ? catalog.settings.delivery.feePaise : 0;
-  $('#cart-totals').innerHTML = `<p><span>Food subtotal</span><span>${money(amount)}</span></p>${discount ? `<p><span>Rewards discount</span><span>−${money(discount)}</span></p>` : ''}${delivery ? `<p><span>Delivery within ${catalog.settings.delivery.radiusKm} km</span><span>${fee == null ? 'To confirm' : fee === 0 ? 'Free' : money(fee)}</span></p>` : ''}<p class="total"><span>${fee == null ? 'Food total' : 'Order total'}</span><span>${money(amount - discount + (fee || 0))}</span></p>`;
+  const due = Math.max(0, amount - discount + (fee || 0));
+  const reference = currentOrderReference();
+  $('#cart-totals').innerHTML = `<p><span>Food subtotal</span><span>${money(amount)}</span></p>${discount ? `<p><span>Rewards discount</span><span>−${money(discount)}</span></p>` : ''}${delivery ? `<p><span>Delivery within ${catalog.settings.delivery.radiusKm} km</span><span>${fee == null ? 'To confirm' : fee === 0 ? 'Free' : money(fee)}</span></p>` : ''}<p class="total"><span>${fee == null ? 'Food total' : 'Order total'}</span><span>${money(due)}</span></p>`;
   $('#checkout-points').textContent = member ? `${member.points} points available · 100 points = ₹50 off` : 'A private rewards card will keep your order and earned points.';
   if (githubPages) $('#checkout-points').textContent = 'Earn about ' + Math.floor(amount / 1000) + ' points after staff confirm payment. Ask us to confirm your balance.';
+  $('#upi-payment').hidden = checkout.elements.payment.value !== 'upi';
+  $('#upi-total').textContent = money(due);
+  $('#order-reference').textContent = reference;
+  $('#upi-pay-button').textContent = 'Pay ' + money(due) + ' with UPI app';
+  $('#upi-pay-button').dataset.amount = String(due);
+  $('#upi-pay-button').disabled = !$('#upi-confirmed').checked || due <= 0;
+  $('#upi-payment-confirm').href = 'https://wa.me/' + checkoutPhone() + '?text=' + encodeURIComponent(`Hi Vazhiyidam, I paid ${money(due)} by UPI for order ${reference}. Please confirm receipt. UTR/transaction reference: `);
   const lines = listMessage();
   $('#whatsapp-order').href = 'https://wa.me/' + checkoutPhone() + '?text=' + encodeURIComponent(lines);
 }
 function listMessage() {
   const list = entries().map(item => `${item.quantity} × ${item.name} (${money(item.price * item.quantity)})`);
-  return ['Hi Vazhiyidam, I would like to request an order:', '', ...list, '', 'Food subtotal: ' + money(subtotal()), 'Type: ' + checkout.elements.fulfillment.value, 'Payment preference: ' + checkout.elements.payment.value, 'Name: ' + checkout.elements.name.value.trim(), 'Phone: ' + checkout.elements.phone.value.trim(), ...(checkout.elements.fulfillment.value === 'delivery' ? ['Delivery request within 5 km', 'Address: ' + checkout.elements.address.value.trim()] : []), ...(checkout.elements.notes.value.trim() ? ['Requests: ' + checkout.elements.notes.value.trim()] : []), 'Please confirm availability, total and timing before preparation.'].join('\n');
+  return ['Hi Vazhiyidam, I would like to request an order:', '', 'Order reference: ' + currentOrderReference(), ...list, '', 'Food subtotal: ' + money(subtotal()), 'Type: ' + checkout.elements.fulfillment.value, 'Payment preference: ' + checkout.elements.payment.value, 'Name: ' + checkout.elements.name.value.trim(), 'Phone: ' + checkout.elements.phone.value.trim(), ...(checkout.elements.fulfillment.value === 'delivery' ? ['Delivery request within 5 km', 'Address: ' + checkout.elements.address.value.trim()] : []), ...(checkout.elements.notes.value.trim() ? ['Requests: ' + checkout.elements.notes.value.trim()] : []), 'Please confirm availability, total and timing before preparation.'].join('\n');
+}
+function validateCheckout() {
+  setError($('#checkout-error'), '');
+  if (!checkout.reportValidity()) return false;
+  const raw = Object.fromEntries(new FormData(checkout));
+  const phone = raw.phone.replace(/\D/g, '');
+  if (phone.length < 10 || phone.length > 15 || !/^\+?[\d\s().-]+$/.test(raw.phone)) { setError($('#checkout-error'), 'Enter a valid WhatsApp phone number with 10 to 15 digits.'); checkout.elements.phone.focus(); return false; }
+  if (raw.fulfillment === 'delivery' && subtotal() < catalog.settings.delivery.minimumPaise) { setError($('#checkout-error'), 'Free delivery within 5 km requires a food subtotal of ₹200 or more. Please add dishes or choose pickup.'); return false; }
+  if (raw.fulfillment === 'delivery' && raw.address.trim().length < 10) { setError($('#checkout-error'), 'Add your complete delivery address and a nearby landmark.'); checkout.elements.address.focus(); return false; }
+  return true;
 }
 async function refreshMember() {
   const result = await api('member');
@@ -369,14 +405,28 @@ async function start() {
   });
   checkout.addEventListener('input', renderTotals);
   checkout.addEventListener('change', renderTotals);
+  $('#copy-upi').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(catalog.settings.upiId); toast('UPI ID copied: ' + catalog.settings.upiId); }
+    catch { toast('UPI ID: ' + catalog.settings.upiId); }
+  });
+  $('#upi-pay-button').addEventListener('click', event => {
+    if (!validateCheckout() || !$('#upi-confirmed').checked) return;
+    window.location.assign(upiPaymentUri(Number(event.currentTarget.dataset.amount)));
+  });
+  $('#tracking-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const reference = event.currentTarget.elements.reference.value.trim().toUpperCase();
+    if (!/^(?:VZH-[A-Z0-9]{6}-[A-Z0-9]{4}|VZ-[A-F0-9]{12})$/.test(reference)) {
+      setError($('#tracking-error'), 'Enter the VZH reference shown in your order message.');
+      event.currentTarget.elements.reference.focus(); return;
+    }
+    const message = `Hi Vazhiyidam, please update me on order ${reference}. Is it confirmed, preparing, ready or on the way?`;
+    window.location.assign('https://wa.me/' + checkoutPhone() + '?text=' + encodeURIComponent(message));
+  });
   checkout.addEventListener('submit', async event => {
-    event.preventDefault(); setError($('#checkout-error'), '');
-    if (!checkout.reportValidity()) return;
+    event.preventDefault();
+    if (!validateCheckout()) return;
     const raw = Object.fromEntries(new FormData(checkout));
-    const phone = raw.phone.replace(/\D/g, '');
-    if (phone.length < 10 || phone.length > 15 || !/^\+?[\d\s().-]+$/.test(raw.phone)) { setError($('#checkout-error'), 'Enter a valid WhatsApp phone number with 10 to 15 digits.'); checkout.elements.phone.focus(); return; }
-    if (raw.fulfillment === 'delivery' && subtotal() < catalog.settings.delivery.minimumPaise) { setError($('#checkout-error'), 'Free delivery within 5 km requires a food subtotal of ₹200 or more. Please add dishes or choose pickup.'); return; }
-    if (raw.fulfillment === 'delivery' && raw.address.trim().length < 10) { setError($('#checkout-error'), 'Add your complete delivery address and a nearby landmark.'); checkout.elements.address.focus(); return; }
     if (githubPages) {
       window.location.assign('https://wa.me/' + checkoutPhone() + '?text=' + encodeURIComponent(listMessage()));
       return;
@@ -429,7 +479,7 @@ async function start() {
   });
   if (githubPages) {
     $('#checkout-form .checkout-rewards label').hidden = true;
-    $('#submit-order').textContent = 'Continue with WhatsApp';
+    $('#submit-order').textContent = 'Send order request on WhatsApp';
     $('#member-intro').querySelector('button')?.setAttribute('hidden', '');
   } else {
     api('catalog').then(current => {

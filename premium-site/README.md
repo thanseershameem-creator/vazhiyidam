@@ -6,9 +6,11 @@ Premium, responsive restaurant menu for Vazhiyidam Thattukada & Restaurant in Ch
 
 The default branch deploys through the GitHub Actions workflow at `.github/workflows/jekyll-gh-pages.yml`. It builds this project with Node.js 24, prepares `pages-site/`, then publishes that static directory to GitHub Pages. The build writes the `vazhiyidamthattukada.com` CNAME into the published site.
 
-Customers can build a basket and continue to WhatsApp with the order details, where restaurant staff confirm availability, delivery area, total and preparation time. Delivery is free within 5 km on food orders of ₹200 or more; pickup is available for smaller orders.
+Customers can build a basket and send the order to WhatsApp at +91 97461 30041, where staff confirm availability, delivery area, total and preparation time. After staff confirm the order, customers can open a UPI app with the amount filled in or scan the Vazhiyidam UPI QR (`s46902450@okaxis`). The site asks customers to share their UTR in WhatsApp; staff verify receipt manually before preparation. Delivery is free within 5 km on food orders of ₹200 or more; pickup is available for smaller orders.
 
-This GitHub Pages edition is static. It cannot keep private online customer accounts, live order histories, staff dashboards or a database. The rewards section explains the programme (10 points per ₹100 paid; 100 points = ₹50 off), and staff confirm points after payment through WhatsApp. It does not store balances on the website.
+The Track order section sends the order reference to WhatsApp and requests a manual status update. It does not provide live GPS tracking.
+
+This GitHub Pages edition is static. It cannot verify UPI transfers automatically or keep private online customer accounts, live order histories, staff dashboards or a database. UPI payment authorization happens in the customer's UPI app, and the restaurant checks the payment reference. The rewards section explains the programme (10 points per ₹100 paid; 100 points = ₹50 off), and staff confirm points after payment through WhatsApp. It does not store balances on the website.
 
 ## Confirmed menu rules
 

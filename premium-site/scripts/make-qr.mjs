@@ -1,5 +1,6 @@
 import QRCode from 'qrcode';
 import fs from 'node:fs/promises';
+import { settings } from '../server/api.mjs';
 const records = [
  { file:'qr-menu', title:'Order your favourites', caption:'Full menu & WhatsApp ordering', url:'https://vazhiyidamthattukada.com/#menu' },
  { file:'qr-directions', title:'Find Vazhiyidam', caption:'Chathanpara, near KTCT Hospital', url:'https://maps.app.goo.gl/gd535LVsqp1yBQqEA' },
@@ -19,6 +20,12 @@ for (const record of records) {
  await fs.writeFile(new URL('../public/assets/'+record.file+'.png',import.meta.url),await QRCode.toBuffer(record.url,{width:820,margin:4,errorCorrectionLevel:'H',color:{dark:'#1d2c22',light:'#fffdf6'}}));
  record.matrix=qr.modules;
 }
+
+const upiUrl=new URL('upi://pay');
+upiUrl.searchParams.set('pa',settings.upiId);
+upiUrl.searchParams.set('pn','Vazhiyidam');
+upiUrl.searchParams.set('cu','INR');
+await fs.writeFile(new URL('../public/assets/upi-pay.svg',import.meta.url),await QRCode.toString(upiUrl.toString(),{type:'svg',errorCorrectionLevel:'H',margin:4,color:{dark:'#1d2c22',light:'#fffdf6'}}));
 
 // A vector PDF keeps every QR module sharp when the counter cards are printed.
 let content='';
