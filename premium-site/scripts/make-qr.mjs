@@ -1,7 +1,7 @@
 import QRCode from 'qrcode';
 import fs from 'node:fs/promises';
 const records = [
- { file:'qr-menu', title:'Order your favourites', caption:'Full menu & online ordering', url:'https://vazhiyidam.netlify.app/#menu' },
+ { file:'qr-menu', title:'Order your favourites', caption:'Full menu & WhatsApp ordering', url:'https://vazhiyidamthattukada.com/#menu' },
  { file:'qr-directions', title:'Find Vazhiyidam', caption:'Chathanpara, near KTCT Hospital', url:'https://maps.app.goo.gl/gd535LVsqp1yBQqEA' },
  { file:'qr-whatsapp', title:'A quick conversation', caption:'Chat with the restaurant', url:'https://wa.me/919447341699' }
 ];
@@ -40,7 +40,7 @@ for(let i=0;i<records.length;i++) {
  text(x+20,208,13,record.title,[217,182,111],true);
  text(x+20,188,9,record.caption);
  text(x+20,154,9,'Scan with your phone camera');
- text(x+20,137,9,'or visit vazhiyidam.netlify.app');
+ text(x+20,137,9,'or visit vazhiyidamthattukada.com');
  text(x+20,90,8,'CHATHANPARA - KARAVARAM - KERALA',[217,182,111]);
 }
 const objects=[
