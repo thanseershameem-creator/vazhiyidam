@@ -396,6 +396,46 @@ html:has(body.has-cart) { scroll-padding-bottom: 110px; }
  .save-dish { font-size: 8px; }
 }
 @media (max-width: 360px) { .qr-image { width: 128px; flex-basis: 128px; } }
+
+/* UPI checkout and WhatsApp order updates. */
+.upi-payment { margin-block: 18px; padding: 16px; border: 1px solid #d5cba9; border-radius: 8px; background: #eee8d7; color: #171713; }
+.upi-pay-grid { display: grid; grid-template-columns: minmax(0,1fr) 160px; align-items: center; gap: 18px; }
+.upi-pay-copy .eyebrow { color: #76551d; }
+.upi-pay-copy h3 { margin-top: 4px; font: 600 27px/1.2 var(--serif); }
+.upi-pay-copy > p:not(.eyebrow) { margin-block: 12px; font-size: 12px; line-height: 1.7; }
+.upi-pay-copy strong { font-size: 14px; }
+.copy-upi { margin-inline-start: 5px; color: #533c11; }
+.upi-qr { width: 160px; height: 160px; padding: 9px; border-radius: 8px; background: white; }
+.upi-confirm { display: flex; align-items: flex-start; gap: 9px; margin-block: 14px; font-size: 11px; line-height: 1.45; font-weight: 700; }
+.upi-confirm input { margin-top: 3px; accent-color: #6f5420; }
+.upi-payment .form-note { color: #525449; }
+#upi-payment-confirm { display: inline-block; min-height: 44px; padding-block: 11px; color: #533c11; font-size: 11px; font-weight: 800; }
+.order-reference-note { overflow-wrap: anywhere; }
+.tracking-section { background: #20211b; border-block: 1px solid var(--line); }
+.tracking-grid { display: grid; grid-template-columns: 1.2fr .8fr; align-items: center; gap: 70px; }
+.tracking-section h2 { margin-top: 15px; }
+.tracking-intro { max-width: 58ch; margin-top: 18px; color: #c1c3b8; font-size: 13px; }
+.tracking-steps { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; padding: 0; margin: 24px 0 0; list-style: none; counter-reset: step; }
+.tracking-steps li { display: flex; min-height: 66px; flex-direction: column; justify-content: center; gap: 5px; padding: 9px; border: 1px solid #77796770; border-radius: 5px; color: #e4e1d7; font-size: 9px; font-weight: 700; }
+.tracking-steps li::before { counter-increment: step; content: '0' counter(step); color: var(--gold); font-size: 9px; letter-spacing: .08em; }
+.tracking-note { margin-top: 14px; color: #a9aaa0; font-size: 10px; }
+.tracking-card { padding: 24px; border: 1px solid #77796770; border-radius: 9px; background: #292a22; }
+.tracking-card .field { margin-top: 17px; }
+.tracking-card .form-note { color: #c0c2b7; }
+@media (max-width: 900px) {
+ .tracking-grid { gap: 35px; }
+}
+@media (max-width: 600px) {
+ .upi-payment { padding: 13px; }
+ .upi-pay-grid { grid-template-columns: 1fr; }
+ .upi-qr { grid-row: 1; width: 142px; height: 142px; justify-self: center; }
+ .tracking-grid { grid-template-columns: 1fr; gap: 27px; }
+ .tracking-section h2 { font-size: 42px; }
+ .tracking-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .tracking-steps li { min-height: 58px; font-size: 10px; }
+ .tracking-steps li:last-child { grid-column: 1 / -1; }
+ .tracking-card { padding: 18px; }
+}
 /* Keep ordering and account details legible on small screens. */
 body { font-size: 16px; }
 .hero-description { font-size: 15px; }
