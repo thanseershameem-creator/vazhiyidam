@@ -4,6 +4,7 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const money = amount => '₹' + (amount / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
+const checkoutPhone = () => catalog.settings.orderPhone || catalog.settings.phone;
 const statusNames = { requested:'Awaiting restaurant confirmation', accepted:'Accepted', preparing:'In the kitchen', ready:'Ready for pickup', out_for_delivery:'On the way', completed:'Completed', cancelled:'Cancelled' };
 const cartDialog = $('#cart-dialog');
 const memberDialog = $('#member-dialog');
@@ -137,7 +138,7 @@ function renderTotals() {
   $('#checkout-points').textContent = member ? `${member.points} points available · 100 points = ₹50 off` : 'A private rewards card will keep your order and earned points.';
   if (githubPages) $('#checkout-points').textContent = 'Earn about ' + Math.floor(amount / 1000) + ' points after staff confirm payment. Ask us to confirm your balance.';
   const lines = listMessage();
-  $('#whatsapp-order').href = 'https://wa.me/' + catalog.settings.phone + '?text=' + encodeURIComponent(lines);
+  $('#whatsapp-order').href = 'https://wa.me/' + checkoutPhone() + '?text=' + encodeURIComponent(lines);
 }
 function listMessage() {
   const list = entries().map(item => `${item.quantity} × ${item.name} (${money(item.price * item.quantity)})`);
@@ -377,7 +378,7 @@ async function start() {
     if (raw.fulfillment === 'delivery' && subtotal() < catalog.settings.delivery.minimumPaise) { setError($('#checkout-error'), 'Free delivery within 5 km requires a food subtotal of ₹200 or more. Please add dishes or choose pickup.'); return; }
     if (raw.fulfillment === 'delivery' && raw.address.trim().length < 10) { setError($('#checkout-error'), 'Add your complete delivery address and a nearby landmark.'); checkout.elements.address.focus(); return; }
     if (githubPages) {
-      window.location.assign('https://wa.me/' + catalog.settings.phone + '?text=' + encodeURIComponent(listMessage()));
+      window.location.assign('https://wa.me/' + checkoutPhone() + '?text=' + encodeURIComponent(listMessage()));
       return;
     }
     const button = $('#submit-order'); button.disabled = true; button.textContent = 'Saving your order…';
