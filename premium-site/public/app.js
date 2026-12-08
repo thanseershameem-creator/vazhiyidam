@@ -21,6 +21,12 @@ let pollTimer;
 let toastTimer;
 let accessCode = '';
 let pendingAttempt = null;
+let suspendedCart = null;
+let directPurchase = false;
+let activeSlide = 0;
+let slideTimer;
+let carouselPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let carouselHeld = false;
 
 function stored(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -92,7 +98,7 @@ function renderMenu() {
       ? `<span class="subtle">Unavailable today</span>${saveButton}`
       : item.price == null
         ? `<a class="text-link" href="https://wa.me/${catalog.settings.phone}?text=${encodeURIComponent('Hi Vazhiyidam, please confirm today’s price and availability for ' + item.name)}">Ask today’s price<span class="arrow-icon" aria-hidden="true"></span></a>${saveButton}`
-        : `<span class="item-price">${money(item.price)}</span><button class="add-button" type="button" data-add="${item.id}" aria-label="Add ${escape(item.name)} to order">Add <span aria-hidden="true">+</span></button>${saveButton}`;
+        : `<span class="item-price">${money(item.price)}</span><span class="dish-actions"><button class="add-button" type="button" data-add="${item.id}" aria-label="Add ${escape(item.name)} to order">Add <span aria-hidden="true">+</span></button><button class="buy-button" type="button" data-buy="${item.id}" aria-label="Buy one ${escape(item.name)} now">Buy now</button></span>${saveButton}`;
   }
   $('#menu-results').textContent = matching.length + (matching.length === 1 ? ' dish' : ' dishes') + (savedOnly ? ' in your favourites' : ' to choose from');
   $('#menu-empty').hidden = matching.length !== 0;
@@ -112,7 +118,7 @@ function renderCart() {
   $('#cart-empty').hidden = Boolean(count);
   checkout.hidden = !count;
   $('#cart-items').innerHTML = list.map(item => `<div class="cart-line"><div><strong>${escape(item.name)}</strong><small>${money(item.price * item.quantity)}</small></div><div class="quantity"><button type="button" data-change="${item.id}" data-delta="-1" aria-label="Remove one ${escape(item.name)}">−</button><span>${item.quantity}</span><button type="button" data-change="${item.id}" data-delta="1" aria-label="Add one more ${escape(item.name)}">+</button></div></div>`).join('');
-  save(cartKey, [...cart]);
+  if (!directPurchase) save(cartKey, [...cart]);
   renderTotals();
 }
 function renderTotals() {
@@ -203,6 +209,49 @@ function hours() {
   $('#open-status').classList.toggle('closed', !open);
   $('#hours-note').hidden = open;
 }
+function stopSlideTimer() { clearTimeout(slideTimer); }
+function scheduleSlide() {
+  stopSlideTimer();
+  if (carouselPaused || carouselHeld || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  slideTimer = setTimeout(() => { showSlide(activeSlide + 1); scheduleSlide(); }, 6000);
+}
+function showSlide(index) {
+  const slides = $$('#dish-track .dish-slide');
+  if (!slides.length) return;
+  activeSlide = (index + slides.length) % slides.length;
+  slides.forEach((slide, position) => {
+    const active = position === activeSlide;
+    slide.setAttribute('aria-hidden', String(!active));
+    slide.inert = !active;
+  });
+  $('#dish-track').style.transform = `translateX(-${activeSlide * 100}%)`;
+  $$('#dish-slider [data-slide-dot]').forEach(dot => dot.setAttribute('aria-current', String(Number(dot.dataset.slideDot) === activeSlide)));
+  scheduleSlide();
+}
+function initializeSlider() {
+  const slider = $('#dish-slider');
+  if (!slider) return;
+  const pause = $('[data-slide-pause]');
+  const syncPause = () => {
+    pause.setAttribute('aria-pressed', String(carouselPaused));
+    pause.setAttribute('aria-label', carouselPaused ? 'Play slideshow' : 'Pause slideshow');
+    pause.textContent = carouselPaused ? 'Play' : 'Pause';
+  };
+  slider.querySelectorAll('.dish-slide').forEach((slide, index) => { slide.inert = index !== 0; });
+  $('[data-slide-prev]').addEventListener('click', () => showSlide(activeSlide - 1));
+  $('[data-slide-next]').addEventListener('click', () => showSlide(activeSlide + 1));
+  slider.querySelectorAll('[data-slide-dot]').forEach(dot => dot.addEventListener('click', () => showSlide(Number(dot.dataset.slideDot))));
+  pause.addEventListener('click', () => { carouselPaused = !carouselPaused; syncPause(); scheduleSlide(); });
+  slider.addEventListener('pointerenter', () => { carouselHeld = true; stopSlideTimer(); });
+  slider.addEventListener('pointerleave', () => { carouselHeld = false; scheduleSlide(); });
+  slider.addEventListener('focusin', () => { carouselHeld = true; stopSlideTimer(); });
+  slider.addEventListener('focusout', event => {
+    if (!slider.contains(event.relatedTarget)) { carouselHeld = false; scheduleSlide(); }
+  });
+  document.addEventListener('visibilitychange', scheduleSlide);
+  syncPause();
+  showSlide(0);
+}
 function requestKey(data) {
   const signature = JSON.stringify(data);
   let previous = pendingAttempt;
@@ -226,6 +275,7 @@ async function start() {
   renderMenu(); renderCart(); hours();
   setInterval(hours, 60000);
   $('#year').textContent = new Date().getFullYear();
+  initializeSlider();
 
   $('.nav-toggle').addEventListener('click', () => {
     const open = $('.nav-toggle').getAttribute('aria-expanded') !== 'true';
@@ -245,6 +295,17 @@ async function start() {
     }
   });
   document.addEventListener('click', event => {
+    const buy = event.target.closest('[data-buy]');
+    if (buy) {
+      const item = items.get(buy.dataset.buy);
+      if (!item?.available || item.price == null || directPurchase) return;
+      suspendedCart = new Map(cart);
+      directPurchase = true;
+      cart = new Map([[item.id, 1]]);
+      openCart();
+      setTimeout(() => checkout.elements.name.focus(), 0);
+      return;
+    }
     const add = event.target.closest('[data-add]');
     if (add) {
       const item = items.get(add.dataset.add);
@@ -288,7 +349,12 @@ async function start() {
   });
   for (const dialog of [cartDialog, memberDialog]) {
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-    dialog.addEventListener('close', () => { if (dialog === memberDialog) clearInterval(pollTimer); });
+    dialog.addEventListener('close', () => {
+      if (dialog === memberDialog) clearInterval(pollTimer);
+      if (dialog === cartDialog && directPurchase) {
+        cart = suspendedCart || new Map(); suspendedCart = null; directPurchase = false; renderCart();
+      }
+    });
   }
   $('#menu-search').addEventListener('input', () => { visibleLimit = 12; renderMenu(); });
   $('#favourites-only').addEventListener('change', () => { visibleLimit = 12; renderMenu(); });
