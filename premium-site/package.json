@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node server/local.mjs",
     "build": "node scripts/make-qr.mjs && node scripts/build.mjs",
+    "build:pages": "npm run build && node scripts/build-github-pages.mjs",
     "test": "node tests/orders.test.mjs"
   },
   "dependencies": {
