@@ -1,0 +1,18 @@
+import fs from 'node:fs/promises';
+import { settings } from '../server/api.mjs';
+const catalog = JSON.parse(await fs.readFile(new URL('../server/catalog.json',import.meta.url)));
+const e = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = price => '₹'+(price/100).toLocaleString('en-IN');
+const action = item => item.price == null
+  ? `<a class="text-link" href="https://wa.me/${settings.phone}?text=${encodeURIComponent('Hi Vazhiyidam, please confirm the price and availability of '+item.name+'.')}">Ask today’s price<span class="arrow-icon" aria-hidden="true"></span></a>`
+  : `<span class="item-price">${money(item.price)}</span><button class="add-button" type="button" data-add="${item.id}" aria-label="Add ${e(item.name)} to order">Add <span aria-hidden="true">+</span></button>`;
+const item = item => `<article class="menu-item" data-category="${item.category}" data-item="${item.id}">${item.image ? `<img class="menu-thumb" src="${e(item.image)}" alt="${e(item.name)}" width="84" height="84" loading="lazy" decoding="async">` : '<div class="menu-thumb menu-thumb-placeholder" aria-hidden="true">' + e(item.ml) + '</div>'}<div class="menu-copy"><div class="item-names"><h3>${e(item.name)}</h3><p lang="ml">${e(item.ml)}</p></div><p class="menu-description">${e(item.description)}</p><div class="item-actions">${action(item)}</div></div></article>`;
+const featured = catalog.items.filter(item=>item.featured).slice(0,4);
+const schema = { '@context':'https://schema.org','@type':'Restaurant',name:settings.name,url:settings.siteUrl,image:settings.siteUrl+'/assets/kerala-feast.webp',telephone:'+'+settings.phone,servesCuisine:['Kerala','South Indian','Seafood','Biriyani'],address:{'@type':'PostalAddress',streetAddress:'Chathanpara, near KTCT Hospital',addressLocality:'Karavaram',addressRegion:'Kerala',addressCountry:'IN'},openingHours:'Mo-Su 05:00-23:00',hasMap:settings.maps,hasMenu:settings.siteUrl+'/#menu',sameAs:[settings.instagram,settings.facebook,settings.threads] };
+const template=await fs.readFile(new URL('./page.html',import.meta.url),'utf8');
+const rendered=template.replaceAll('<!--SCHEMA-->',JSON.stringify(schema).replaceAll('<','\\u003c')).replaceAll('<!--FILTERS-->',catalog.categories.map(c=>`<button type="button" data-category="${c.id}" aria-pressed="false">${e(c.name)}</button>`).join('')).replaceAll('<!--MENU-->',catalog.items.map(item).join('\n')).replaceAll('<!--FEATURED-->',featured.map(item=>`<article class="feature-card"><div class="feature-image"><img src="${e(item.image)}" alt="${e(item.name)}" width="420" height="310" loading="lazy" decoding="async"></div><div class="feature-content"><p class="eyebrow">${e(catalog.categories.find(c=>c.id===item.category)?.name || 'Our favourites')}</p><h3>${e(item.name)}</h3><p lang="ml">${e(item.ml)}</p><div class="feature-actions">${action(item)}</div></div></article>`).join('\n'));
+await fs.writeFile(new URL('../public/index.html',import.meta.url),rendered);
+await fs.writeFile(new URL('../public/catalog.json',import.meta.url),JSON.stringify({...catalog,settings}));
+await fs.writeFile(new URL('../public/robots.txt',import.meta.url),`User-agent: *\nAllow: /\nDisallow: /staff.html\nDisallow: /api/\nSitemap: ${settings.siteUrl}/sitemap.xml\n`);
+await fs.writeFile(new URL('../public/sitemap.xml',import.meta.url),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${settings.siteUrl}/</loc></url><url><loc>${settings.siteUrl}/privacy.html</loc></url></urlset>`);
+console.log('Built restaurant page, complete crawlable menu, catalog, structured data and sitemap.');

@@ -1,0 +1,20 @@
+{
+  "name": "vazhiyidam-premium",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server/local.mjs",
+    "build": "node scripts/make-qr.mjs && node scripts/build.mjs",
+    "test": "node tests/orders.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/database": "2.0.4"
+  },
+  "devDependencies": {
+    "qrcode": "1.5.4"
+  }
+}
