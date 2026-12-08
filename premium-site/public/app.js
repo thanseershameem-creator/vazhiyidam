@@ -1,4 +1,5 @@
 document.documentElement.classList.add('js');
+const githubPages = document.documentElement.dataset.hosting === 'github-pages';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const money = amount => '₹' + (amount / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
@@ -128,12 +129,13 @@ function renderTotals() {
   const fee = delivery ? catalog.settings.delivery.feePaise : 0;
   $('#cart-totals').innerHTML = `<p><span>Food subtotal</span><span>${money(amount)}</span></p>${discount ? `<p><span>Rewards discount</span><span>−${money(discount)}</span></p>` : ''}${delivery ? `<p><span>Delivery within ${catalog.settings.delivery.radiusKm} km</span><span>${fee == null ? 'To confirm' : fee === 0 ? 'Free' : money(fee)}</span></p>` : ''}<p class="total"><span>${fee == null ? 'Food total' : 'Order total'}</span><span>${money(amount - discount + (fee || 0))}</span></p>`;
   $('#checkout-points').textContent = member ? `${member.points} points available · 100 points = ₹50 off` : 'A private rewards card will keep your order and earned points.';
+  if (githubPages) $('#checkout-points').textContent = 'Earn about ' + Math.floor(amount / 1000) + ' points after staff confirm payment. Ask us to confirm your balance.';
   const lines = listMessage();
   $('#whatsapp-order').href = 'https://wa.me/' + catalog.settings.phone + '?text=' + encodeURIComponent(lines);
 }
 function listMessage() {
   const list = entries().map(item => `${item.quantity} × ${item.name} (${money(item.price * item.quantity)})`);
-  return ['Hi Vazhiyidam, I would like to request an order:', '', ...list, '', 'Food subtotal: ' + money(subtotal()), 'Type: ' + checkout.elements.fulfillment.value, 'Name: ' + checkout.elements.name.value.trim(), 'Phone: ' + checkout.elements.phone.value.trim(), ...(checkout.elements.fulfillment.value === 'delivery' ? ['Address: ' + checkout.elements.address.value.trim()] : []), 'Please confirm availability, total and timing.'].join('\n');
+  return ['Hi Vazhiyidam, I would like to request an order:', '', ...list, '', 'Food subtotal: ' + money(subtotal()), 'Type: ' + checkout.elements.fulfillment.value, 'Payment preference: ' + checkout.elements.payment.value, 'Name: ' + checkout.elements.name.value.trim(), 'Phone: ' + checkout.elements.phone.value.trim(), ...(checkout.elements.fulfillment.value === 'delivery' ? ['Delivery request within 5 km', 'Address: ' + checkout.elements.address.value.trim()] : []), ...(checkout.elements.notes.value.trim() ? ['Requests: ' + checkout.elements.notes.value.trim()] : []), 'Please confirm availability, total and timing before preparation.'].join('\n');
 }
 async function refreshMember() {
   const result = await api('member');
@@ -173,6 +175,13 @@ function renderMember() {
 async function openMember() {
   openDialog(memberDialog);
   setError($('#member-error'), '');
+  if (githubPages) {
+    $('#member-intro').hidden = false;
+    $('#member-content').hidden = true;
+    $('.restore-details').hidden = true;
+    $('#member-intro').innerHTML = '<p>Earn 10 points for every ₹100 paid. Every 100 points gives ₹50 off a later bill. Vazhiyidam staff confirm points after payment.</p><p>This GitHub Pages menu does not store balances or order history. Ask for your balance on WhatsApp after a paid visit.</p><a class="button gold" target="_blank" rel="noopener" href="https://wa.me/' + catalog.settings.phone + '?text=' + encodeURIComponent('Hi Vazhiyidam, please confirm my rewards points balance.') + '">Ask about my points<span class="arrow-icon" aria-hidden="true"></span></a>';
+    return;
+  }
   try { await refreshMember(); } catch (error) { setError($('#member-error'), error.message); }
   clearInterval(pollTimer);
   pollTimer = setInterval(async () => {
@@ -185,7 +194,7 @@ async function openCart() {
   $('#order-success').hidden = true;
   renderCart();
   openDialog(cartDialog);
-  try { await refreshMember(); } catch { /* The order form retains its call and WhatsApp links. */ }
+  if (!githubPages) try { await refreshMember(); } catch { /* The order form retains its call and WhatsApp links. */ }
 }
 function hours() {
   const minute = (Math.floor(Date.now() / 60000) + 330) % 1440;
@@ -301,6 +310,10 @@ async function start() {
     if (phone.length < 10 || phone.length > 15 || !/^\+?[\d\s().-]+$/.test(raw.phone)) { setError($('#checkout-error'), 'Enter a valid WhatsApp phone number with 10 to 15 digits.'); checkout.elements.phone.focus(); return; }
     if (raw.fulfillment === 'delivery' && subtotal() < catalog.settings.delivery.minimumPaise) { setError($('#checkout-error'), 'Free delivery within 5 km requires a food subtotal of ₹200 or more. Please add dishes or choose pickup.'); return; }
     if (raw.fulfillment === 'delivery' && raw.address.trim().length < 10) { setError($('#checkout-error'), 'Add your complete delivery address and a nearby landmark.'); checkout.elements.address.focus(); return; }
+    if (githubPages) {
+      window.location.assign('https://wa.me/' + catalog.settings.phone + '?text=' + encodeURIComponent(listMessage()));
+      return;
+    }
     const button = $('#submit-order'); button.disabled = true; button.textContent = 'Saving your order…';
     try {
       await ensureMember();
@@ -347,15 +360,21 @@ async function start() {
     } catch (error) { setError($('#member-error'), error.message); }
     finally { button.disabled = false; }
   });
-  api('catalog').then(current => {
-    catalog = current; items = new Map(current.items.map(item => [item.id, item]));
-    cart = sanitizeCart([...cart]); renderMenu(); renderCart();
-    for (const button of $$('#specials [data-add]')) {
-      const item = items.get(button.dataset.add);
-      if (!item?.available) { button.disabled = true; button.textContent = 'Unavailable'; }
-      else if (item.price != null) button.parentElement.querySelector('.item-price').textContent = money(item.price);
-    }
-  }).catch(() => {});
-  refreshMember().catch(() => {});
+  if (githubPages) {
+    $('#checkout-form .checkout-rewards label').hidden = true;
+    $('#submit-order').textContent = 'Continue with WhatsApp';
+    $('#member-intro').querySelector('button')?.setAttribute('hidden', '');
+  } else {
+    api('catalog').then(current => {
+      catalog = current; items = new Map(current.items.map(item => [item.id, item]));
+      cart = sanitizeCart([...cart]); renderMenu(); renderCart();
+      for (const button of $$('#specials [data-add]')) {
+        const item = items.get(button.dataset.add);
+        if (!item?.available) { button.disabled = true; button.textContent = 'Unavailable'; }
+        else if (item.price != null) button.parentElement.querySelector('.item-price').textContent = money(item.price);
+      }
+    }).catch(() => {});
+    refreshMember().catch(() => {});
+  }
 }
 start().catch(() => toast('The menu could not load. Please refresh or call +91 94473 41699.'));
