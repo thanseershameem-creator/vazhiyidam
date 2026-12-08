@@ -66,7 +66,7 @@
       "ml": "ചിക്കൻ ഊൺ",
       "category": "meals",
       "price": 11000,
-      "image": "assets/chicken-biriyani.jpg",
+      "image": null,
       "description": "A comforting Kerala meal, made for a proper break."
     },
     {
@@ -75,7 +75,7 @@
       "ml": "ബീഫ് ഊൺ",
       "category": "meals",
       "price": 14000,
-      "image": "assets/beef-biriyani.jpg",
+      "image": null,
       "description": "A comforting Kerala meal, made for a proper break."
     },
     {
@@ -84,7 +84,7 @@
       "ml": "നെയ്ചോറ്",
       "category": "meals",
       "price": 9000,
-      "image": "assets/chicken-biriyani.jpg",
+      "image": null,
       "description": "A comforting Kerala meal, made for a proper break."
     },
     {
@@ -93,7 +93,7 @@
       "ml": "ചോറും കറിയും",
       "category": "meals",
       "price": 6000,
-      "image": "assets/kerala-meals.webp",
+      "image": null,
       "description": "A comforting Kerala meal, made for a proper break."
     },
     {
@@ -139,7 +139,7 @@
       "ml": "ബീഫ് കറി",
       "category": "curries",
       "price": 11000,
-      "image": "assets/beef-roast.jpg",
+      "image": null,
       "description": "Rich, homestyle Kerala flavours to pair with your favourites."
     },
     {
@@ -157,7 +157,7 @@
       "ml": "ചിക്കൻ കറി",
       "category": "curries",
       "price": 10000,
-      "image": "assets/chicken-roast.jpg",
+      "image": null,
       "description": "Rich, homestyle Kerala flavours to pair with your favourites."
     },
     {
@@ -184,7 +184,7 @@
       "ml": "മുട്ടക്കറി",
       "category": "curries",
       "price": 4000,
-      "image": "assets/fish-curry.jpg",
+      "image": null,
       "description": "Rich, homestyle Kerala flavours to pair with your favourites."
     },
     {
@@ -193,7 +193,7 @@
       "ml": "മത്തി ഫ്രൈ",
       "category": "fish",
       "price": null,
-      "image": "assets/fish-fry.jpg",
+      "image": null,
       "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant."
     },
     {
@@ -202,7 +202,7 @@
       "ml": "അയല ഫ്രൈ",
       "category": "fish",
       "price": null,
-      "image": "assets/fish-fry.jpg",
+      "image": null,
       "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant."
     },
     {
@@ -211,7 +211,7 @@
       "ml": "നെയ്മീൻ ഫ്രൈ",
       "category": "fish",
       "price": null,
-      "image": "assets/fish-fry.jpg",
+      "image": null,
       "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant."
     },
     {
@@ -220,7 +220,7 @@
       "ml": "കരിമീൻ ഫ്രൈ",
       "category": "fish",
       "price": null,
-      "image": "assets/fish-fry.jpg",
+      "image": null,
       "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant."
     },
     {
@@ -229,7 +229,7 @@
       "ml": "ചെമ്മീൻ ഫ്രൈ",
       "category": "fish",
       "price": null,
-      "image": "assets/fish-fry.jpg",
+      "image": null,
       "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant."
     },
     {
@@ -247,7 +247,7 @@
       "ml": "അപ്പം",
       "category": "breakfast",
       "price": 1000,
-      "image": "assets/puttu.jpg",
+      "image": null,
       "description": "Start your day with a Kerala breakfast favourite."
     },
     {
@@ -256,7 +256,7 @@
       "ml": "ഇടിയപ്പം",
       "category": "breakfast",
       "price": 1000,
-      "image": "assets/puttu.jpg",
+      "image": null,
       "description": "Start your day with a Kerala breakfast favourite."
     },
     {
@@ -265,7 +265,7 @@
       "ml": "ദോശ",
       "category": "breakfast",
       "price": 1000,
-      "image": "assets/puttu.jpg",
+      "image": null,
       "description": "Start your day with a Kerala breakfast favourite."
     },
     {
@@ -274,7 +274,7 @@
       "ml": "ഇഡലി",
       "category": "breakfast",
       "price": 1000,
-      "image": "assets/puttu.jpg",
+      "image": null,
       "description": "Start your day with a Kerala breakfast favourite."
     },
     {
@@ -283,7 +283,7 @@
       "ml": "ചപ്പാത്തി",
       "category": "breakfast",
       "price": 1000,
-      "image": "assets/puttu.jpg",
+      "image": null,
       "description": "Start your day with a Kerala breakfast favourite."
     },
     {
@@ -292,7 +292,7 @@
       "ml": "കപ്പയും മീൻ കറിയും",
       "category": "evening",
       "price": 8000,
-      "image": "assets/fish-curry.jpg",
+      "image": null,
       "description": "Your tea-time companion, Kerala style."
     },
     {
@@ -301,7 +301,7 @@
       "ml": "പഴംപൊരി",
       "category": "evening",
       "price": 1000,
-      "image": "assets/puttu.jpg",
+      "image": null,
       "description": "Your tea-time companion, Kerala style."
     },
     {
@@ -310,7 +310,7 @@
       "ml": "ഉഴുന്നുവട",
       "category": "evening",
       "price": 1000,
-      "image": "assets/puttu.jpg",
+      "image": null,
       "description": "Your tea-time companion, Kerala style."
     },
     {
@@ -319,7 +319,7 @@
       "ml": "സമോസ",
       "category": "evening",
       "price": 1000,
-      "image": "assets/puttu.jpg",
+      "image": null,
       "description": "Your tea-time companion, Kerala style."
     },
     {
@@ -328,7 +328,7 @@
       "ml": "തട്ട് ദോശ",
       "category": "evening",
       "price": 1000,
-      "image": "assets/puttu.jpg",
+      "image": null,
       "description": "Your tea-time companion, Kerala style."
     },
     {
@@ -391,7 +391,7 @@
       "ml": "സ്പെഷ്യൽ ചട്ടിച്ചോറ്",
       "category": "specials",
       "price": 11000,
-      "image": "assets/kerala-meals.webp",
+      "image": "assets/special-chatti-choru.webp",
       "featured": true,
       "description": "A Vazhiyidam favourite for a memorable meal."
     },
@@ -401,7 +401,7 @@
       "ml": "കപ്പ ബിരിയാണി",
       "category": "specials",
       "price": 9000,
-      "image": "assets/kizhi-biriyani.webp",
+      "image": "assets/kappa-biriyani.webp",
       "featured": true,
       "description": "A Vazhiyidam favourite for a memorable meal."
     },
@@ -411,7 +411,7 @@
       "ml": "മീൻ പൊതിച്ചോറ്",
       "category": "specials",
       "price": 10000,
-      "image": "assets/fish-meals.jpg",
+      "image": "assets/fish-pothichoru.webp",
       "featured": true,
       "description": "A Vazhiyidam favourite for a memorable meal."
     },
@@ -421,7 +421,7 @@
       "ml": "ചിക്കൻ കൊണ്ടാട്ടം",
       "category": "specials",
       "price": 10000,
-      "image": "assets/chicken-roast.jpg",
+      "image": "assets/chicken-kondattam.webp",
       "featured": true,
       "description": "A Vazhiyidam favourite for a memorable meal."
     },
