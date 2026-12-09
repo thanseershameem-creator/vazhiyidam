@@ -6,7 +6,7 @@ Premium, responsive restaurant menu for Vazhiyidam Thattukada & Restaurant in Ch
 
 The default branch deploys through the GitHub Actions workflow at `.github/workflows/jekyll-gh-pages.yml`. It builds this project with Node.js 24, prepares `pages-site/`, then publishes that static directory to GitHub Pages. The build writes the `vazhiyidamthattukada.com` CNAME into the published site.
 
-Customers can build a basket and send the order to WhatsApp at +91 94473 41699, where staff confirm availability, delivery area, total and preparation time. After staff confirm the order, customers can open a UPI app with the amount filled in or scan the Vazhiyidam UPI QR ('s46902450@okaxis'). The site asks customers to share their UTR in WhatsApp; staff verify receipt manually before preparation. Delivery is free within 5 km on food orders of ₹200 or more; pickup is available for smaller orders.
+Customers can build a basket and send the order to WhatsApp at +91 94473 41699, where staff confirm availability, delivery area, total and preparation time. After staff confirm the order, customers can open a UPI app with the amount filled in or scan the Vazhiyidam UPI QR ('s46902450@okaxis'). The GitHub Pages checkout also embeds the Razorpay Payment Button configured in the merchant dashboard. Its amount is fixed by that button, so customers must check that it matches the restaurant-approved total. GitHub Pages cannot receive a verified payment callback; staff verify Razorpay or UPI receipt before preparation. Delivery is free within 5 km on food orders of ₹200 or more; pickup is available for smaller orders.
 
 The Track order section sends the order reference to WhatsApp and requests a manual status update. It does not provide live GPS tracking.
 
