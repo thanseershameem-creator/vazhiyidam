@@ -409,7 +409,9 @@ html:has(body.has-cart) { scroll-padding-bottom: 110px; }
 .upi-confirm { display: flex; align-items: flex-start; gap: 9px; margin-block: 14px; font-size: 11px; line-height: 1.45; font-weight: 700; }
 .upi-confirm input { margin-top: 3px; accent-color: #6f5420; }
 .upi-payment .form-note { color: #525449; }
-#upi-payment-confirm { display: inline-block; min-height: 44px; padding-block: 11px; color: #533c11; font-size: 11px; font-weight: 800; }
+#upi-payment-confirm, #razorpay-payment-confirm { display: inline-block; min-height: 44px; padding-block: 11px; color: #533c11; font-size: 11px; font-weight: 800; }
+#razorpay-button-form { width: 100%; min-height: 48px; margin-block: 10px; }
+#razorpay-button-form iframe { max-width: 100%; }
 .order-reference-note { overflow-wrap: anywhere; }
 .tracking-section { background: #20211b; border-block: 1px solid var(--line); }
 .tracking-grid { display: grid; grid-template-columns: 1.2fr .8fr; align-items: center; gap: 70px; }
