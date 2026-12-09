@@ -156,13 +156,18 @@ function renderTotals() {
   $('#cart-totals').innerHTML = `<p><span>Food subtotal</span><span>${money(amount)}</span></p>${discount ? `<p><span>Rewards discount</span><span>−${money(discount)}</span></p>` : ''}${delivery ? `<p><span>Delivery within ${catalog.settings.delivery.radiusKm} km</span><span>${fee == null ? 'To confirm' : fee === 0 ? 'Free' : money(fee)}</span></p>` : ''}<p class="total"><span>${fee == null ? 'Food total' : 'Order total'}</span><span>${money(due)}</span></p>`;
   $('#checkout-points').textContent = member ? `${member.points} points available · 100 points = ₹50 off` : 'A private rewards card will keep your order and earned points.';
   if (githubPages) $('#checkout-points').textContent = 'Earn about ' + Math.floor(amount / 1000) + ' points after staff confirm payment. Ask us to confirm your balance.';
-  $('#upi-payment').hidden = checkout.elements.payment.value !== 'upi';
+  const paymentMethod = checkout.elements.payment.value;
+  $('#upi-payment').hidden = paymentMethod !== 'upi';
+  $('#razorpay-payment').hidden = paymentMethod !== 'razorpay';
+  $('#razorpay-button-form').hidden = !$('#razorpay-confirmed').checked;
+  $('#razorpay-total').textContent = money(due);
   $('#upi-total').textContent = money(due);
   $('#order-reference').textContent = reference;
   $('#upi-pay-button').textContent = 'Pay ' + money(due) + ' with UPI app';
   $('#upi-pay-button').dataset.amount = String(due);
   $('#upi-pay-button').disabled = !$('#upi-confirmed').checked || due <= 0;
   $('#upi-payment-confirm').href = 'https://wa.me/' + checkoutPhone() + '?text=' + encodeURIComponent(`Hi Vazhiyidam, I paid ${money(due)} by UPI for order ${reference}. Please confirm receipt. UTR/transaction reference: `);
+  $('#razorpay-payment-confirm').href = 'https://wa.me/' + checkoutPhone() + '?text=' + encodeURIComponent(`Hi Vazhiyidam, I completed Razorpay payment for order ${reference}. Please verify receipt. Razorpay payment ID/reference: `);
   const lines = listMessage();
   $('#whatsapp-order').href = 'https://wa.me/' + checkoutPhone() + '?text=' + encodeURIComponent(lines);
 }
@@ -405,6 +410,7 @@ async function start() {
   });
   checkout.addEventListener('input', renderTotals);
   checkout.addEventListener('change', renderTotals);
+  $('#razorpay-confirmed').addEventListener('change', renderTotals);
   $('#copy-upi').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(catalog.settings.upiId); toast('UPI ID copied: ' + catalog.settings.upiId); }
     catch { toast('UPI ID: ' + catalog.settings.upiId); }
@@ -478,6 +484,7 @@ async function start() {
     finally { button.disabled = false; }
   });
   if (githubPages) {
+    $('#razorpay-option').hidden = false;
     $('#checkout-form .checkout-rewards label').hidden = true;
     $('#submit-order').textContent = 'Send order request on WhatsApp';
     $('#member-intro').querySelector('button')?.setAttribute('hidden', '');
