@@ -3,10 +3,21 @@ import { settings } from '../server/api.mjs';
 const catalog = JSON.parse(await fs.readFile(new URL('../server/catalog.json',import.meta.url)));
 const e = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = price => '₹'+(price/100).toLocaleString('en-IN');
+const fallbackImage = item => {
+  if (item.image) return item.image;
+  if (item.category === 'meals') return 'assets/kerala-meals.webp';
+  if (item.category === 'biriyanis') return 'assets/chicken-biriyani.jpg';
+  if (item.category === 'curries') return /chicken/i.test(item.name) ? 'assets/chicken-roast.jpg' : /fish/i.test(item.name) ? 'assets/fish-curry.jpg' : 'assets/beef-roast.jpg';
+  if (item.category === 'fish') return 'assets/fish-fry.jpg';
+  if (item.category === 'breakfast') return 'assets/puttu.jpg';
+  if (item.category === 'evening') return /fish/i.test(item.name) ? 'assets/fish-curry.jpg' : 'assets/puttu.jpg';
+  return 'assets/kerala-feast.webp';
+};
+const imageAlt = item => item.image ? `Photo of ${e(item.name)}` : `Illustrative photo for ${e(item.name)}`;
 const action = item => item.price == null
   ? `<a class="text-link" href="https://wa.me/${settings.phone}?text=${encodeURIComponent('Hi Vazhiyidam, please confirm the price and availability of '+item.name+'.')}">Ask today’s price<span class="arrow-icon" aria-hidden="true"></span></a>`
   : `<span class="item-price">${money(item.price)}</span><span class="dish-actions"><button class="add-button" type="button" data-add="${item.id}" aria-label="Add ${e(item.name)} to order">Add <span aria-hidden="true">+</span></button><button class="buy-button" type="button" data-buy="${item.id}" aria-label="Buy one ${e(item.name)} now">Buy now</button></span>`;
-const item = item => `<article class="menu-item" data-category="${item.category}" data-item="${item.id}">${item.image ? `<img class="menu-thumb" src="${e(item.image)}" alt="Photo of ${e(item.name)}" width="84" height="84" loading="lazy" decoding="async">` : `<div class="menu-thumb menu-thumb-placeholder" role="img" aria-label="Photo needed for ${e(item.name)}"><span lang="ml">${e(item.ml)}</span><small>Photo needed</small></div>`}<div class="menu-copy"><div class="item-names"><h3>${e(item.name)}</h3><p lang="ml">${e(item.ml)}</p></div><p class="menu-description">${e(item.description)}</p><div class="item-actions">${action(item)}</div></div></article>`;
+const item = item => `<article class="menu-item" data-category="${item.category}" data-item="${item.id}"><img class="menu-thumb${item.image ? '' : ' menu-thumb-illustrative'}" src="${e(fallbackImage(item))}" alt="${imageAlt(item)}" width="112" height="96" loading="lazy" decoding="async"><div class="menu-copy"><div class="item-names"><h3>${e(item.name)}</h3><p lang="ml">${e(item.ml)}</p></div><p class="menu-description">${e(item.description)}</p><div class="item-actions">${action(item)}</div></div></article>`;
 const featured = catalog.items.filter(item=>item.featured).slice(0,4);
 const pricedItems = catalog.items.filter(item=>Number.isFinite(item.price)).map(item=>item.price);
 const menuSchema = { '@type':'Menu',name:'Vazhiyidam menu',url:settings.siteUrl+'/#menu',hasMenuSection:catalog.categories.map(section=>({ '@type':'MenuSection',name:section.name,hasMenuItem:catalog.items.filter(item=>item.category===section.id).map(item=>({ '@type':'MenuItem',name:item.name,description:item.description,...(item.price == null ? {} : { offers:{ '@type':'Offer',price:(item.price/100).toFixed(2),priceCurrency:'INR' } }) })) })) };
