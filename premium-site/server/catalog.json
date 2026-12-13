@@ -67,7 +67,8 @@
       "category": "meals",
       "price": 11000,
       "image": "assets/chicken-meals.jpg",
-      "description": "A comforting Kerala meal, made for a proper break."
+      "description": "A comforting Kerala meal, made for a proper break.",
+      "illustrative": true
     },
     {
       "id": "meals-beef-meals",
@@ -76,7 +77,8 @@
       "category": "meals",
       "price": 14000,
       "image": "assets/beef-meals.jpg",
-      "description": "A comforting Kerala meal, made for a proper break."
+      "description": "A comforting Kerala meal, made for a proper break.",
+      "illustrative": true
     },
     {
       "id": "meals-ghee-rice",
@@ -85,7 +87,8 @@
       "category": "meals",
       "price": 9000,
       "image": "assets/ghee-rice.jpg",
-      "description": "A comforting Kerala meal, made for a proper break."
+      "description": "A comforting Kerala meal, made for a proper break.",
+      "illustrative": true
     },
     {
       "id": "meals-rice-curry",
@@ -94,7 +97,8 @@
       "category": "meals",
       "price": 6000,
       "image": "assets/rice-and-curry.jpg",
-      "description": "A comforting Kerala meal, made for a proper break."
+      "description": "A comforting Kerala meal, made for a proper break.",
+      "illustrative": true
     },
     {
       "id": "biriyanis-chicken-biriyani",
@@ -140,7 +144,8 @@
       "category": "curries",
       "price": 11000,
       "image": "assets/beef-curry.jpg",
-      "description": "Rich, homestyle Kerala flavours to pair with your favourites."
+      "description": "Rich, homestyle Kerala flavours to pair with your favourites.",
+      "illustrative": true
     },
     {
       "id": "curries-beef-roast",
@@ -158,7 +163,8 @@
       "category": "curries",
       "price": 10000,
       "image": "assets/chicken-curry.jpg",
-      "description": "Rich, homestyle Kerala flavours to pair with your favourites."
+      "description": "Rich, homestyle Kerala flavours to pair with your favourites.",
+      "illustrative": true
     },
     {
       "id": "curries-chicken-roast",
@@ -185,7 +191,8 @@
       "category": "curries",
       "price": 4000,
       "image": "assets/egg-curry.jpg",
-      "description": "Rich, homestyle Kerala flavours to pair with your favourites."
+      "description": "Rich, homestyle Kerala flavours to pair with your favourites.",
+      "illustrative": true
     },
     {
       "id": "fish-sardine-fry",
@@ -194,7 +201,8 @@
       "category": "fish",
       "price": null,
       "image": "assets/sardine-fry.jpg",
-      "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant."
+      "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant.",
+      "illustrative": true
     },
     {
       "id": "fish-mackerel-fry",
@@ -203,7 +211,8 @@
       "category": "fish",
       "price": null,
       "image": "assets/mackerel-fry.jpg",
-      "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant."
+      "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant.",
+      "illustrative": true
     },
     {
       "id": "fish-kingfish-fry",
@@ -211,8 +220,9 @@
       "ml": "നെയ്മീൻ ഫ്രൈ",
       "category": "fish",
       "price": null,
-      "image": null,
-      "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant."
+      "image": "assets/kingfish-fry.jpg",
+      "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant.",
+      "illustrative": true
     },
     {
       "id": "fish-pearl-spot-fry",
@@ -220,8 +230,9 @@
       "ml": "കരിമീൻ ഫ്രൈ",
       "category": "fish",
       "price": null,
-      "image": null,
-      "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant."
+      "image": "assets/pearl-spot-fry.jpg",
+      "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant.",
+      "illustrative": true
     },
     {
       "id": "fish-prawns-fry",
@@ -229,8 +240,9 @@
       "ml": "ചെമ്മീൻ ഫ്രൈ",
       "category": "fish",
       "price": null,
-      "image": null,
-      "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant."
+      "image": "assets/prawns-fry.jpg",
+      "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant.",
+      "illustrative": true
     },
     {
       "id": "breakfast-puttu",
@@ -248,7 +260,8 @@
       "category": "breakfast",
       "price": 1000,
       "image": "assets/appam.jpg",
-      "description": "Start your day with a Kerala breakfast favourite."
+      "description": "Start your day with a Kerala breakfast favourite.",
+      "illustrative": true
     },
     {
       "id": "breakfast-idiyappam",
@@ -257,7 +270,8 @@
       "category": "breakfast",
       "price": 1000,
       "image": "assets/idiyappam.jpg",
-      "description": "Start your day with a Kerala breakfast favourite."
+      "description": "Start your day with a Kerala breakfast favourite.",
+      "illustrative": true
     },
     {
       "id": "breakfast-dosa",
@@ -265,8 +279,9 @@
       "ml": "ദോശ",
       "category": "breakfast",
       "price": 1000,
-      "image": null,
-      "description": "Start your day with a Kerala breakfast favourite."
+      "image": "assets/dosa.jpg",
+      "description": "Start your day with a Kerala breakfast favourite.",
+      "illustrative": true
     },
     {
       "id": "breakfast-idli",
@@ -274,8 +289,9 @@
       "ml": "ഇഡലി",
       "category": "breakfast",
       "price": 1000,
-      "image": null,
-      "description": "Start your day with a Kerala breakfast favourite."
+      "image": "assets/idli.jpg",
+      "description": "Start your day with a Kerala breakfast favourite.",
+      "illustrative": true
     },
     {
       "id": "breakfast-chapati",
@@ -283,8 +299,9 @@
       "ml": "ചപ്പാത്തി",
       "category": "breakfast",
       "price": 1000,
-      "image": null,
-      "description": "Start your day with a Kerala breakfast favourite."
+      "image": "assets/chapati.jpg",
+      "description": "Start your day with a Kerala breakfast favourite.",
+      "illustrative": true
     },
     {
       "id": "evening-kappa-and-fish-curry",
@@ -301,8 +318,9 @@
       "ml": "പഴംപൊരി",
       "category": "evening",
       "price": 1000,
-      "image": null,
-      "description": "Your tea-time companion, Kerala style."
+      "image": "assets/pazhampori.jpg",
+      "description": "Your tea-time companion, Kerala style.",
+      "illustrative": true
     },
     {
       "id": "evening-uzhunnu-vada",
@@ -310,8 +328,9 @@
       "ml": "ഉഴുന്നുവട",
       "category": "evening",
       "price": 1000,
-      "image": null,
-      "description": "Your tea-time companion, Kerala style."
+      "image": "assets/uzhunnu-vada.jpg",
+      "description": "Your tea-time companion, Kerala style.",
+      "illustrative": true
     },
     {
       "id": "evening-samosa",
@@ -319,8 +338,9 @@
       "ml": "സമോസ",
       "category": "evening",
       "price": 1000,
-      "image": null,
-      "description": "Your tea-time companion, Kerala style."
+      "image": "assets/samosa.jpg",
+      "description": "Your tea-time companion, Kerala style.",
+      "illustrative": true
     },
     {
       "id": "evening-thattu-dosa",
@@ -328,8 +348,9 @@
       "ml": "തട്ട് ദോശ",
       "category": "evening",
       "price": 1000,
-      "image": null,
-      "description": "Your tea-time companion, Kerala style."
+      "image": "assets/thattu-dosa.jpg",
+      "description": "Your tea-time companion, Kerala style.",
+      "illustrative": true
     },
     {
       "id": "beverages-tea",
@@ -337,8 +358,9 @@
       "ml": "ചായ",
       "category": "beverages",
       "price": 1000,
-      "image": null,
-      "description": "Take a little time for your usual."
+      "image": "assets/tea.jpg",
+      "description": "Take a little time for your usual.",
+      "illustrative": true
     },
     {
       "id": "beverages-coffee",
@@ -346,8 +368,9 @@
       "ml": "കാപ്പി",
       "category": "beverages",
       "price": 1500,
-      "image": null,
-      "description": "Take a little time for your usual."
+      "image": "assets/coffee.jpg",
+      "description": "Take a little time for your usual.",
+      "illustrative": true
     },
     {
       "id": "beverages-black-tea",
@@ -355,8 +378,9 @@
       "ml": "കട്ടൻ ചായ",
       "category": "beverages",
       "price": 800,
-      "image": null,
-      "description": "Take a little time for your usual."
+      "image": "assets/black-tea.jpg",
+      "description": "Take a little time for your usual.",
+      "illustrative": true
     },
     {
       "id": "beverages-fresh-lime",
@@ -364,8 +388,9 @@
       "ml": "നാരങ്ങാവെള്ളം",
       "category": "beverages",
       "price": 1500,
-      "image": null,
-      "description": "Take a little time for your usual."
+      "image": "assets/fresh-lime.jpg",
+      "description": "Take a little time for your usual.",
+      "illustrative": true
     },
     {
       "id": "beverages-lime-soda",
@@ -373,8 +398,9 @@
       "ml": "ലൈം സോഡ",
       "category": "beverages",
       "price": 1500,
-      "image": null,
-      "description": "Take a little time for your usual."
+      "image": "assets/lime-soda.jpg",
+      "description": "Take a little time for your usual.",
+      "illustrative": true
     },
     {
       "id": "beverages-fresh-juice",
@@ -382,8 +408,9 @@
       "ml": "ഫ്രഷ് ജ്യൂസ്",
       "category": "beverages",
       "price": 2500,
-      "image": null,
-      "description": "Take a little time for your usual."
+      "image": "assets/fresh-juice.jpg",
+      "description": "Take a little time for your usual.",
+      "illustrative": true
     },
     {
       "id": "special-special-chatti-choru",
