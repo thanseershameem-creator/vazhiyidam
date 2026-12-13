@@ -30,7 +30,7 @@ jobs:
           cache-dependency-path: premium-site/package-lock.json
       - name: Install dependencies
         working-directory: premium-site
-        run: npm ci
+        run: npm install
       - name: Build static site
         working-directory: premium-site
         run: npm run build:pages
