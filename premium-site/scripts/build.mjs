@@ -2,6 +2,27 @@ import fs from 'node:fs/promises';
 import { settings } from '../server/api.mjs';
 const catalog = JSON.parse(await fs.readFile(new URL('../server/catalog.json',import.meta.url)));
 const e = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Responsive images: every dish photo has WebP variants in public/assets/img (see scripts/optimize-images.py).
+import { readdirSync, existsSync } from 'node:fs';
+const imgDirUrl = new URL('../public/assets/img/', import.meta.url);
+const variants = new Map();
+if (existsSync(imgDirUrl)) for (const file of readdirSync(imgDirUrl)) {
+  const m = file.match(/^(.+)-(\d+)\.webp$/);
+  if (!m) continue;
+  if (!variants.has(m[1])) variants.set(m[1], []);
+  variants.get(m[1]).push([Number(m[2]), file]);
+}
+const sizesFor = cls => /menu-thumb/.test(cls) ? '112px' : /feature-image|feature-thumb/.test(cls) ? '(min-width: 900px) 420px, 90vw' : /hero-photo/.test(cls) ? '100vw' : '(min-width: 900px) 50vw, 100vw';
+const upgradeImages = html => html.replace(/<img\b([^>]*?)\bsrc="(assets\/([^"\/]+?)\.(?:jpg|jpeg|png|webp))"([^>]*)>/g, (tag, before, src, stem, after) => {
+  if (/\bsrcset=/.test(before + after)) return tag;
+  const list = variants.get(stem);
+  if (!list) return tag;
+  const sorted = [...list].sort((a, b) => a[0] - b[0]);
+  const chosen = sorted.find(([w]) => w >= 480) ?? sorted.at(-1);
+  const cls = (before.match(/\bclass="([^"]*)"/) || [, ''])[1];
+  const srcset = sorted.map(([w, f]) => `assets/img/${f} ${w}w`).join(', ');
+  return `<img${before}src="assets/img/${chosen[1]}" srcset="${srcset}" sizes="${sizesFor(cls)}"${after}>`;
+});
 const money = price => '₹'+(price/100).toLocaleString('en-IN');
 const fallbackImage = item => {
   if (item.image) return item.image;
@@ -24,7 +45,7 @@ const menuSchema = { '@type':'Menu',name:'Vazhiyidam menu',url:settings.siteUrl+
 const schema = { '@context':'https://schema.org','@type':'Restaurant',name:settings.name,url:settings.siteUrl,image:settings.siteUrl+'/assets/kerala-feast.webp',telephone:'+'+settings.phone,servesCuisine:['Kerala','South Indian','Indian','Seafood','Biriyani'],priceRange:`₹${Math.min(...pricedItems)/100}–₹${Math.max(...pricedItems)/100}`,currenciesAccepted:'INR',paymentAccepted:'Cash, UPI',areaServed:['Chathanpara','Karavaram','Kerala'],address:{'@type':'PostalAddress',streetAddress:'Chathanpara, near KTCT Hospital',addressLocality:'Karavaram',addressRegion:'Kerala',addressCountry:'IN'},openingHours:'Mo-Su 05:00-23:00',hasMap:settings.maps,hasMenu:menuSchema,sameAs:[settings.instagram,settings.facebook,settings.threads] };
 const template=await fs.readFile(new URL('./page.html',import.meta.url),'utf8');
 const rendered=template.replaceAll('<!--SCHEMA-->',JSON.stringify(schema).replaceAll('<','\\u003c')).replaceAll('<!--FILTERS-->',catalog.categories.map(c=>`<button type="button" data-category="${c.id}" aria-pressed="false">${e(c.name)}</button>`).join('')).replaceAll('<!--MENU-->',catalog.items.map(item).join('\n')).replaceAll('<!--FEATURED-->',featured.map(item=>`<article class="feature-card"><div class="feature-image">${item.image ? `<img src="${e(item.image)}" alt="Photo of ${e(item.name)}" width="420" height="310" loading="lazy" decoding="async">` : `<div class="menu-thumb-placeholder feature-placeholder" role="img" aria-label="Photo needed for ${e(item.name)}"><span lang="ml">${e(item.ml)}</span><small>Photo needed</small></div>`}</div><div class="feature-content"><p class="eyebrow">${e(catalog.categories.find(c=>c.id===item.category)?.name || 'Our favourites')}</p><h3>${e(item.name)}</h3><p lang="ml">${e(item.ml)}</p><div class="feature-actions">${action(item)}</div></div></article>`).join('\n'));
-await fs.writeFile(new URL('../public/index.html',import.meta.url),rendered);
+await fs.writeFile(new URL('../public/index.html',import.meta.url),upgradeImages(rendered));
 await fs.writeFile(new URL('../public/catalog.json',import.meta.url),JSON.stringify({...catalog,settings}));
 await fs.writeFile(new URL('../public/robots.txt',import.meta.url),`User-agent: *\nAllow: /\nDisallow: /staff.html\nDisallow: /api/\nSitemap: ${settings.siteUrl}/sitemap.xml\n`);
 await fs.writeFile(new URL('../public/sitemap.xml',import.meta.url),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${settings.siteUrl}/</loc></url><url><loc>${settings.siteUrl}/privacy.html</loc></url></urlset>`);
