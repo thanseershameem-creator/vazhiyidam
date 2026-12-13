@@ -35,7 +35,7 @@ GitHub Pages remains a static menu and WhatsApp order-request fallback. It canno
 Use Node.js 24 or newer:
 
 ```sh
-npm ci
+npm install
 npm run build:pages
 ```
 
