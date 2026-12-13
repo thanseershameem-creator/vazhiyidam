@@ -2,15 +2,25 @@
 
 Premium, responsive restaurant menu for Vazhiyidam Thattukada & Restaurant in Chathanpara, Kerala. The supplied restaurant logo and food photography are included, with English and Malayalam menu labels, searchable dishes, a shopping basket, QR cards, map links, social links and search metadata.
 
-## GitHub Pages
+## Vercel production website
 
-The default branch deploys through the GitHub Actions workflow at `.github/workflows/jekyll-gh-pages.yml`. It builds this project with Node.js 24, prepares `pages-site/`, then publishes that static directory to GitHub Pages. The build writes the `vazhiyidamthattukada.com` CNAME into the published site.
+The full ordering service runs on Vercel. Set the project root to `premium-site`; the build command is `npm run build` and the output directory is `public`. The API function lives in `api/[...route].mjs`.
 
-Customers can build a basket and send the order to WhatsApp at +91 94473 41699, where staff confirm availability, delivery area, total and preparation time. After staff confirm the order, customers can open a UPI app with the amount filled in or scan the Vazhiyidam UPI QR ('s46902450@okaxis'). The GitHub Pages checkout also embeds the Razorpay Payment Button configured in the merchant dashboard. Its amount is fixed by that button, so customers must check that it matches the restaurant-approved total. GitHub Pages cannot receive a verified payment callback; staff verify Razorpay or UPI receipt before preparation. Delivery is free within 5 km on food orders of ₹200 or more; pickup is available for smaller orders.
+Connect a Neon PostgreSQL database and add these Vercel environment variables for Production and Preview:
+- `DATABASE_URL`: Neon pooled connection string.
+- `RAZORPAY_KEY_ID`: Razorpay API key ID (start with Test Mode).
+- `RAZORPAY_KEY_SECRET`: Razorpay API secret; never put this in browser code.
+- `STAFF_PASSWORD`: a private password with at least 16 random characters.
 
-The Track order section sends the order reference to WhatsApp and requests a manual status update. It does not provide live GPS tracking.
+The database schema is initialized automatically and retains customer rewards cards, order history, item snapshots, payment state and staff updates. The staff dashboard is available at `/staff.html`. Keep the password private and share it only with authorised restaurant staff.
 
-This GitHub Pages edition is static. It cannot verify UPI transfers automatically or keep private online customer accounts, live order histories, staff dashboards or a database. UPI payment authorization happens in the customer's UPI app, and the restaurant checks the payment reference. The rewards section explains the programme (10 points per ₹100 paid; 100 points = ₹50 off), and staff confirm points after payment through WhatsApp. It does not store balances on the website.
+Customers choose Razorpay when placing an order request. The restaurant first accepts the order in the staff dashboard; the customer then opens My orders and selects Pay securely with Razorpay. The server creates the Razorpay order, verifies the payment signature, checks the payment and amount directly against Razorpay, captures an authorised payment when needed, and only then marks the order paid and credits loyalty points. Unpaid orders remain visible in the staff queue. Do not manually mark an online payment as received unless it has been checked in the Razorpay dashboard.
+
+Add `vazhiyidamthattukada.com` and `www.vazhiyidamthattukada.com` to the Vercel project Domains page and follow the DNS instructions shown there. Do not change the existing live DNS until the Vercel preview build and payment tests pass.
+
+## GitHub Pages fallback
+
+GitHub Pages remains a static menu and WhatsApp order-request fallback. It cannot run the API, persistent customer accounts, online order history or server-side Razorpay verification. The Pages workflow builds the static menu from this same source repository.
 
 ## Confirmed menu rules
 
