@@ -109,9 +109,7 @@ h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.1; }
 .site-footer { background: #ecebe4; color: var(--muted); border-top: 1px solid var(--line); }
 .site-footer a { color: var(--ink); }
 
-/* Dialogs and small surfaces: light */
-.privacy-content h2, .dish-slide-copy h3 { color: var(--ink); }
-.slider-buttons button, .nav-toggle { color: var(--ink); }
+
 
 /* Mobile: 16px gutter, no horizontal scroll */
 .container { padding-inline: 16px; }
