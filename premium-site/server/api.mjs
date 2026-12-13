@@ -94,6 +94,32 @@ async function orderView(tx, order, privateDetails = true) {
   if (!privateDetails) { delete value.address; delete value.phone; }
   return value;
 }
+
+async function razorpayRequest(path, method = 'GET', payload) {
+  const key = process.env.RAZORPAY_KEY_ID;
+  const secret = process.env.RAZORPAY_KEY_SECRET;
+  if (!key || !secret) fail(503, 'Secure online payment is not configured yet. Please contact the restaurant.');
+  const headers = {
+    Authorization: 'Basic ' + Buffer.from(key + ':' + secret).toString('base64'),
+    Accept: 'application/json'
+  };
+  if (payload) headers['Content-Type'] = 'application/json';
+  let response;
+  try {
+    response = await fetch('https://api.razorpay.com/v1/' + path, {
+      method, headers, ...(payload ? { body: JSON.stringify(payload) } : {})
+    });
+  } catch {
+    fail(502, 'The payment service could not be reached. Please try again.');
+  }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error('Razorpay API error', response.status, result.error?.code || 'unknown');
+    fail(502, 'Razorpay could not process this request. Please retry or contact the restaurant.');
+  }
+  return result;
+}
+
 async function ledger(tx, member, order, kind, points) {
   await tx.query('INSERT INTO loyalty_ledger(id,member_id,order_id,kind,points,created_at) VALUES($1,$2,$3,$4,$5,$6)', [uid(), member, order, kind, points, now()]);
   await tx.query('UPDATE members SET points=points+$2 WHERE id=$1', [member, points]);
@@ -166,7 +192,7 @@ export async function handle(request, context = {}) {
       const name = clean(data.name, 100), phone = clean(data.phone, 25), address = clean(data.address, 500), notes = clean(data.notes, 500);
       if (!name || !/^\+?[\d\s().-]+$/.test(phone) || !/^\d{10,15}$/.test(phone.replace(/\D/g, ''))) fail(400, 'Enter your name and a valid phone number.');
       if (data.fulfillment === 'delivery' && address.length < 10) fail(400, 'Enter your complete delivery address and landmark.');
-      if (!['cash', 'upi'].includes(data.payment)) fail(400, 'Choose cash or UPI.');
+      if (!['cash', 'upi', 'razorpay'].includes(data.payment)) fail(400, 'Choose cash, UPI or Razorpay.');
       const fingerprint = hash(JSON.stringify({ items: data.items, fulfillment: data.fulfillment, rewards: data.rewards || 0, name, phone, address, notes, payment: data.payment }));
       const order = await transaction(async tx => {
         const member = await getMember(tx, request, true, true);
@@ -186,6 +212,88 @@ export async function handle(request, context = {}) {
       });
       return Response.json({ order }, { status: 201, headers: responseHeaders });
     }
+
+    if (route === '/api/payment/create' && request.method === 'POST') {
+      const data = await body(request);
+      if (!/^[\da-f-]{36}$/i.test(data.orderId || '')) fail(400, 'Refresh your order history and try again.');
+      const order = await transaction(async tx => {
+        const member = await getMember(tx, request);
+        const row = (await tx.query('SELECT * FROM orders WHERE id=$1 AND member_id=$2', [data.orderId, member.id]))[0];
+        if (!row) fail(404, 'That order could not be found on your rewards card.');
+        if (row.payment !== 'razorpay') fail(400, 'This order was not placed with Razorpay.');
+        if (row.paid) fail(409, 'This order is already marked as paid.');
+        if (!['accepted', 'preparing', 'ready', 'out_for_delivery'].includes(row.status)) fail(409, 'The restaurant must accept your order before payment is enabled.');
+        if (row.delivery_fee == null) fail(409, 'The restaurant must confirm the delivery charge before payment.');
+        return row;
+      });
+      const amount = Number(order.subtotal) - Number(order.discount) + Number(order.delivery_fee);
+      if (!Number.isSafeInteger(amount) || amount <= 0) fail(400, 'The confirmed order total is invalid.');
+      let razorpayOrderId = order.razorpay_order_id;
+      if (!razorpayOrderId) {
+        const created = await razorpayRequest('orders', 'POST', {
+          amount, currency: 'INR', receipt: order.reference,
+          notes: { restaurant: 'Vazhiyidam Thattukada', restaurant_order_id: order.id, order_reference: order.reference }
+        });
+        razorpayOrderId = created.id;
+        if (!razorpayOrderId || created.amount !== amount || created.currency !== 'INR') fail(502, 'Razorpay returned an invalid payment order.');
+        await transaction(async tx => {
+          const current = (await tx.query('SELECT * FROM orders WHERE id=$1' + tx.lock, [order.id]))[0];
+          if (!current || current.paid) fail(409, 'This order has already been paid or changed.');
+          if (current.razorpay_order_id && current.razorpay_order_id !== razorpayOrderId) fail(409, 'A payment attempt already exists. Refresh your order history.');
+          await tx.query("UPDATE orders SET razorpay_order_id=$2,payment_status='created',updated_at=$3 WHERE id=$1", [order.id, razorpayOrderId, now()]);
+        });
+      }
+      return Response.json({
+        keyId: process.env.RAZORPAY_KEY_ID, razorpayOrderId, amount, currency: 'INR',
+        reference: order.reference, name: order.name, phone: order.phone
+      }, { headers: responseHeaders });
+    }
+    if (route === '/api/payment/verify' && request.method === 'POST') {
+      const data = await body(request);
+      const orderId = clean(data.orderId, 64);
+      const razorpayOrderId = clean(data.razorpay_order_id, 64);
+      const paymentId = clean(data.razorpay_payment_id, 64);
+      const signature = clean(data.razorpay_signature, 128);
+      if (!/^[\da-f-]{36}$/i.test(orderId) || !/^order_[A-Za-z0-9]+$/.test(razorpayOrderId) || !/^pay_[A-Za-z0-9]+$/.test(paymentId) || !/^[\da-f]{64}$/i.test(signature)) fail(400, 'The payment response is incomplete. Refresh your order history and try again.');
+      const order = await transaction(async tx => {
+        const member = await getMember(tx, request);
+        const row = (await tx.query('SELECT * FROM orders WHERE id=$1 AND member_id=$2', [orderId, member.id]))[0];
+        if (!row) fail(404, 'That order could not be found.');
+        if (row.payment !== 'razorpay' || row.razorpay_order_id !== razorpayOrderId) fail(409, 'This payment does not match the selected order.');
+        if (row.paid) {
+          if (row.razorpay_payment_id === paymentId) return { ...row, alreadyPaid: true };
+          fail(409, 'This order already has a different verified payment.');
+        }
+        if (!['accepted', 'preparing', 'ready', 'out_for_delivery'].includes(row.status)) fail(409, 'The order is not ready for payment.');
+        if (row.delivery_fee == null) fail(409, 'The restaurant has not confirmed the delivery charge.');
+        return row;
+      });
+      if (order.alreadyPaid) return Response.json({ verified: true, reference: order.reference, alreadyPaid: true }, { headers: responseHeaders });
+      const expected = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET || '').update(razorpayOrderId + '|' + paymentId).digest('hex');
+      const supplied = Buffer.from(signature, 'hex');
+      const expectedBytes = Buffer.from(expected, 'hex');
+      if (supplied.length !== expectedBytes.length || !crypto.timingSafeEqual(supplied, expectedBytes)) fail(400, 'Razorpay could not verify this payment signature.');
+      const amount = Number(order.subtotal) - Number(order.discount) + Number(order.delivery_fee);
+      let payment = await razorpayRequest('payments/' + paymentId);
+      if (payment.order_id !== razorpayOrderId || payment.amount !== amount || payment.currency !== 'INR') fail(409, 'The payment amount or order reference does not match.');
+      if (payment.status === 'authorized') payment = await razorpayRequest('payments/' + paymentId + '/capture', 'POST', { amount, currency: 'INR' });
+      if (payment.status !== 'captured') fail(409, 'Razorpay has not confirmed a captured payment yet. Refresh and try again shortly.');
+      const saved = await transaction(async tx => {
+        const current = (await tx.query('SELECT * FROM orders WHERE id=$1' + tx.lock, [orderId]))[0];
+        if (!current) fail(404, 'That order could not be found.');
+        if (current.paid) {
+          if (current.razorpay_payment_id === paymentId) return orderView(tx, current);
+          fail(409, 'This order already has a verified payment.');
+        }
+        const earned = Math.floor((Number(current.subtotal) - Number(current.discount)) / settings.loyalty.paisePerPoint);
+        const timestamp = now();
+        await tx.query("UPDATE orders SET paid=1,payment_status='captured',razorpay_payment_id=$2,payment_signature=$3,payment_verified_at=$4,earned_points=$5,version=version+1,updated_at=$4 WHERE id=$1", [orderId, paymentId, signature, timestamp, earned]);
+        if (earned) await ledger(tx, current.member_id, orderId, 'earned', earned);
+        return orderView(tx, (await tx.query('SELECT * FROM orders WHERE id=$1', [orderId]))[0]);
+      });
+      return Response.json({ verified: true, reference: saved.reference, order: saved }, { headers: responseHeaders });
+    }
+
     if (route === '/api/staff/login' && request.method === 'POST') {
       const allowed = await transaction(tx => limit(tx, 'login:' + ip, 8, 900000));
       if (!allowed) fail(429, 'Too many sign-in attempts. Please wait 15 minutes.');
