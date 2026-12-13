@@ -214,6 +214,34 @@ export async function handle(request, context = {}) {
       return Response.json({ order }, { status: 201, headers: responseHeaders });
     }
 
+    if (route === '/api/payment/webhook' && request.method === 'POST') {
+      const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+      if (!webhookSecret) fail(503, 'Payment webhook is not configured.');
+      const raw = await request.text();
+      if (raw.length > 32000) fail(413, 'The webhook payload is too large.');
+      const supplied = Buffer.from(request.headers.get('x-razorpay-signature') || '', 'hex');
+      const expected = crypto.createHmac('sha256', webhookSecret).update(raw).digest();
+      if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) fail(400, 'Invalid payment webhook signature.');
+      let event;
+      try { event = JSON.parse(raw); } catch { fail(400, 'Invalid payment webhook payload.'); }
+      if (event.event !== 'payment.captured') return Response.json({ received: true }, { headers: responseHeaders });
+      const payment = event.payload?.payment?.entity;
+      if (!payment?.id || !payment.order_id) fail(400, 'Payment details are missing from the webhook.');
+      const result = await transaction(async tx => {
+        const row = (await tx.query('SELECT * FROM orders WHERE razorpay_order_id=$1' + tx.lock, [payment.order_id]))[0];
+        if (!row || row.payment !== 'razorpay' || row.delivery_fee == null) return { ignored: true };
+        const amount = Number(row.subtotal) - Number(row.discount) + Number(row.delivery_fee);
+        if (payment.amount !== amount || payment.currency !== 'INR' || payment.status !== 'captured') fail(409, 'Captured payment does not match the saved order.');
+        if (row.paid) return { alreadyPaid: row.razorpay_payment_id === payment.id };
+        const earned = Math.floor((Number(row.subtotal) - Number(row.discount)) / settings.loyalty.paisePerPoint);
+        const timestamp = now();
+        await tx.query("UPDATE orders SET paid=1,payment_status='captured',razorpay_payment_id=$2,payment_verified_at=$3,earned_points=$4,version=version+1,updated_at=$3 WHERE id=$1", [row.id, payment.id, timestamp, earned]);
+        if (earned) await ledger(tx, row.member_id, row.id, 'earned', earned);
+        return { captured: true };
+      });
+      return Response.json({ received: true, ...result }, { headers: responseHeaders });
+    }
+
     if (route === '/api/payment/create' && request.method === 'POST') {
       const data = await body(request);
       if (!/^[\da-f-]{36}$/i.test(data.orderId || '')) fail(400, 'Refresh your order history and try again.');
