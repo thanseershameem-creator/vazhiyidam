@@ -159,7 +159,6 @@ function renderTotals() {
   const paymentMethod = checkout.elements.payment.value;
   $('#upi-payment').hidden = paymentMethod !== 'upi';
   $('#razorpay-payment').hidden = paymentMethod !== 'razorpay';
-  $('#razorpay-button-form').hidden = !$('#razorpay-confirmed').checked;
   $('#razorpay-total').textContent = money(due);
   $('#upi-total').textContent = money(due);
   $('#order-reference').textContent = reference;
@@ -167,7 +166,6 @@ function renderTotals() {
   $('#upi-pay-button').dataset.amount = String(due);
   $('#upi-pay-button').disabled = !$('#upi-confirmed').checked || due <= 0;
   $('#upi-payment-confirm').href = 'https://wa.me/' + checkoutPhone() + '?text=' + encodeURIComponent(`Hi Vazhiyidam, I paid ${money(due)} by UPI for order ${reference}. Please confirm receipt. UTR/transaction reference: `);
-  $('#razorpay-payment-confirm').href = 'https://wa.me/' + checkoutPhone() + '?text=' + encodeURIComponent(`Hi Vazhiyidam, I completed Razorpay payment for order ${reference}. Please verify receipt. Razorpay payment ID/reference: `);
   const lines = listMessage();
   $('#whatsapp-order').href = 'https://wa.me/' + checkoutPhone() + '?text=' + encodeURIComponent(lines);
 }
@@ -218,7 +216,7 @@ function renderMember() {
   if (!member) return;
   $('#member-points').textContent = member.points.toLocaleString('en-IN');
   $('#member-next').textContent = member.points >= 100 ? `₹${Math.floor(member.points / 100) * 50} in rewards available` : `${100 - member.points} points to your next ₹50 reward`;
-  $('#member-orders').innerHTML = memberOrders.length ? memberOrders.map(order => `<article class="order-history-card"><span class="order-status">${escape(statusNames[order.status])}</span><h4>${escape(order.reference)}</h4><p>${new Date(order.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })} IST · ${escape(order.fulfillment)}</p><p>${order.items.map(item => escape(item.quantity + ' × ' + item.name)).join(', ')}</p><p><strong>${order.total == null ? 'Food total ' + money(order.subtotal - order.discount) + ' · delivery fee to confirm' : money(order.total)}</strong> · ${order.paid ? 'Payment confirmed' : 'Payment pending'}</p>${order.estimate ? `<p>Restaurant timing: ${escape(order.estimate)}</p>` : ''}${order.earned_points ? `<p>${order.earned_points} loyalty points earned</p>` : ''}${order.redeemed_points ? `<p>${order.redeemed_points} points ${order.status === 'cancelled' ? 'returned' : 'reserved for this reward'}</p>` : ''}<button class="text-button" type="button" data-reorder="${order.id}">Order these again<span class="arrow-icon" aria-hidden="true"></span></button></article>`).join('') : '<p class="empty-state">Your first good meal is waiting. Saved orders will appear here.</p>';
+  $('#member-orders').innerHTML = memberOrders.length ? memberOrders.map(order => `<article class="order-history-card"><span class="order-status">${escape(statusNames[order.status])}</span><h4>${escape(order.reference)}</h4><p>${new Date(order.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })} IST · ${escape(order.fulfillment)}</p><p>${order.items.map(item => escape(item.quantity + ' × ' + item.name)).join(', ')}</p><p><strong>${order.total == null ? 'Food total ' + money(order.subtotal - order.discount) + ' · delivery fee to confirm' : money(order.total)}</strong> · ${order.paid ? 'Payment confirmed' : 'Payment pending'}</p>${order.estimate ? `<p>Restaurant timing: ${escape(order.estimate)}</p>` : ''}${order.earned_points ? `<p>${order.earned_points} loyalty points earned</p>` : ''}${order.redeemed_points ? `<p>${order.redeemed_points} points ${order.status === 'cancelled' ? 'returned' : 'reserved for this reward'}</p>` : ''}${order.payment === "razorpay" && !order.paid && ["accepted", "preparing", "ready", "out_for_delivery"].includes(order.status) ? `<button class="button gold" type="button" data-pay-order="${order.id}">Pay securely with Razorpay</button>` : ""}<button class="text-button" type="button" data-reorder="${order.id}">Order these again<span class="arrow-icon" aria-hidden="true"></span></button></article>`).join('') : '<p class="empty-state">Your first good meal is waiting. Saved orders will appear here.</p>';
 }
 async function openMember() {
   openDialog(memberDialog);
@@ -410,7 +408,6 @@ async function start() {
   });
   checkout.addEventListener('input', renderTotals);
   checkout.addEventListener('change', renderTotals);
-  $('#razorpay-confirmed').addEventListener('change', renderTotals);
   $('#copy-upi').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(catalog.settings.upiId); toast('UPI ID copied: ' + catalog.settings.upiId); }
     catch { toast('UPI ID: ' + catalog.settings.upiId); }
@@ -501,4 +498,8 @@ async function start() {
     refreshMember().catch(() => {});
   }
 }
+window.addEventListener('vzh:payment-verified', async event => {
+  try { await refreshMember(); toast('Payment verified for order ' + (event.detail?.reference || '') + '.'); }
+  catch { toast('Payment was verified. Refresh My orders to see the update.'); }
+});
 start().catch(() => toast('The menu could not load. Please refresh or call +91 94473 41699.'));
