@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /staff.html
 Disallow: /api/
-Sitemap: https://vazhiyidam.netlify.app/sitemap.xml
+Sitemap: https://vazhiyidamthattukada.com/sitemap.xml

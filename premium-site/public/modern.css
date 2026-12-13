@@ -1,0 +1,65 @@
+/* Vazhiyidam modern layer: loaded after styles.css. Keeps the original palette; adds polish only. */
+:root {
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --shadow-soft: 0 1px 2px #0005, 0 10px 26px -14px #0008;
+  --shadow-lift: 0 2px 4px #0006, 0 22px 44px -18px #000a;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+html { -webkit-text-size-adjust: 100%; }
+img { max-width: 100%; height: auto; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.08; }
+
+/* Header: slightly stronger glass bar */
+.site-header { backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
+.main-nav a { border-radius: 999px; transition: background .25s var(--ease), color .25s var(--ease); }
+.main-nav a:hover { background: #ffffff12; }
+
+/* Buttons: smooth lift */
+.button, .add-button { transition: transform .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease); }
+.button:hover, .add-button:hover { transform: translateY(-1px); box-shadow: var(--shadow-soft); }
+.button:active, .add-button:active { transform: translateY(0) scale(.98); }
+.button.gold { background: linear-gradient(180deg, #f0c25a, var(--gold)); color: var(--ink); font-weight: 700; }
+
+/* Favourite cards: radius and lift only (keep original dark panel and text colours) */
+.feature-card { border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+.feature-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+.feature-card img { border-radius: 0; }
+
+/* Menu section (light panel): each dish becomes a soft card */
+.menu-section .menu-item {
+  background: #fff; border: 1px solid #17402d1a; border-radius: var(--radius-md);
+  padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow-soft);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+.menu-section .menu-item:hover { transform: translateY(-1px); box-shadow: 0 1px 2px #0002, 0 14px 30px -16px #0006; }
+.menu-section .menu-thumb { border-radius: 10px; object-fit: cover; }
+
+/* Rewards section: modern layout on the dark panel */
+.rewards-section { background: radial-gradient(1100px 480px at 92% -10%, #ffffff10, transparent 60%), linear-gradient(180deg, var(--panel), var(--ink)); color: var(--paper); padding-block: clamp(3.5rem, 8vw, 6.5rem); overflow: hidden; }
+.rewards-section h2, .rewards-section h3 { color: var(--paper); }
+.rewards-section .eyebrow { color: var(--gold); letter-spacing: .14em; }
+.rewards-head { max-width: 46rem; }
+.reward-intro { font-size: clamp(1.02rem, .95rem + .3vw, 1.2rem); color: #d9dccf; max-width: 38rem; }
+.reward-steps { list-style: none; padding: 0; margin: 2.5rem 0 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.reward-steps li { background: #ffffff0d; border: 1px solid #ffffff1f; border-radius: var(--radius-lg); padding: 1.4rem; }
+.step-no { display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--gold); color: var(--ink); font-weight: 800; font-family: var(--serif); }
+.reward-steps h3 { margin: .9rem 0 .35rem; font-size: 1.3rem; }
+.reward-steps p { margin: 0; color: #c9cdbf; }
+.rewards-grid { display: grid; gap: 2.2rem; grid-template-columns: 1fr; margin-top: 2.5rem; }
+@media (min-width: 900px) { .rewards-grid { grid-template-columns: 1.1fr .9fr; align-items: center; } }
+.example { background: #ffffff0d; border: 1px dashed #e9b44480; border-radius: var(--radius-lg); padding: 1.4rem; }
+.example h3 { font-size: 1.15rem; color: var(--gold); margin: 0 0 .8rem; }
+.example-row { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid #ffffff14; color: #e6e9dc; }
+.example-row:last-child { border-bottom: 0; font-weight: 700; color: var(--gold); }
+.reward-fine { font-size: .88rem; color: #aeb4a6; margin-top: 1rem; }
+
+/* Mobile: 16px gutter, no horizontal scroll */
+.container { padding-inline: 16px; }
+@media (max-width: 600px) {
+  .reward-steps { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
