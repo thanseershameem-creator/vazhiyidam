@@ -1,0 +1,34 @@
+name: Verify Vazhiyidam Vercel backend
+
+on:
+  push:
+    branches: ["vercel-neon-razorpay"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: premium-site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: premium-site/package-lock.json
+      - name: Install dependencies
+        run: npm install
+      - name: Check serverless entrypoints
+        run: |
+          node --check api/[...route].mjs
+          node --check server/api.mjs
+          node --check server/database.mjs
+          node --check public/payments.js
+      - name: Run ordering and database tests
+        run: npm test
+      - name: Build production website
+        run: npm run build
