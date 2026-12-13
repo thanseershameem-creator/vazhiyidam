@@ -91,6 +91,7 @@ async function orderView(tx, order, privateDetails = true) {
   for (const key of ['subtotal','discount','delivery_fee','redeemed_points','earned_points','version','paid']) if (value[key] != null) value[key] = Number(value[key]);
   delete value.fingerprint;
   delete value.request_key;
+  delete value.payment_signature;
   if (!privateDetails) { delete value.address; delete value.phone; }
   return value;
 }
@@ -142,7 +143,7 @@ export async function handle(request, context = {}) {
     }
     if (route === '/api/status' && request.method === 'GET') {
       await transaction(tx => tx.query('SELECT 1'));
-      return Response.json({ ready: Boolean(process.env.STAFF_PASSWORD?.length >= 12), staffConfigured: Boolean(process.env.STAFF_PASSWORD?.length >= 12) }, { headers: responseHeaders });
+      return Response.json({ ready: Boolean(process.env.DATABASE_URL && process.env.STAFF_PASSWORD?.length >= 12), staffConfigured: Boolean(process.env.STAFF_PASSWORD?.length >= 12), paymentConfigured: Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) }, { headers: responseHeaders });
     }
     if (route === '/api/member' && request.method === 'GET') {
       const result = await transaction(async tx => {
@@ -346,6 +347,7 @@ export async function handle(request, context = {}) {
         if (row.fulfillment === 'pickup' && fee !== 0) fail(400,'Pickup orders have no delivery fee.');
         if (row.fulfillment === 'delivery' && settings.delivery.feePaise === 0 && fee !== 0) fail(400,'Delivery is free for eligible orders.');
         if (row.paid && fee !== row.delivery_fee) fail(400,'A paid order’s total cannot be changed.');
+        if (row.razorpay_order_id && fee !== row.delivery_fee) fail(400,'A Razorpay checkout has already been created for this total. Do not change the delivery fee; contact the customer to cancel and recreate the order.');
         if (!['requested', 'cancelled'].includes(next) && fee == null) fail(400,'Confirm the delivery fee before accepting this order.');
         const paid = row.paid || data.paid === true;
         if (paid && fee == null) fail(400,'Confirm the delivery fee before recording payment.');
@@ -353,7 +355,7 @@ export async function handle(request, context = {}) {
         const earned = paid ? Math.floor((row.subtotal-row.discount)/settings.loyalty.paisePerPoint) : 0;
         if (paid && !row.paid && earned) await ledger(tx,row.member_id,row.id,'earned',earned);
         if (next === 'cancelled' && row.redeemed_points) await ledger(tx,row.member_id,row.id,'reward_returned',row.redeemed_points);
-        await tx.query('UPDATE orders SET status=$2,delivery_fee=$3,estimate=$4,paid=$5,earned_points=$6,version=version+1,updated_at=$7 WHERE id=$1', [row.id,next,fee,clean(data.estimate ?? row.estimate,100),paid?1:0,earned,now()]);
+        await tx.query('UPDATE orders SET status=$2,delivery_fee=$3,estimate=$4,paid=$5,payment_status=CASE WHEN $5=1 AND payment_status='pending' THEN 'verified' ELSE payment_status END,earned_points=$6,version=version+1,updated_at=$7 WHERE id=$1', [row.id,next,fee,clean(data.estimate ?? row.estimate,100),paid?1:0,earned,now()]);
         return orderView(tx,(await tx.query('SELECT * FROM orders WHERE id=$1',[row.id]))[0]);
       });
       return Response.json({order},{headers:responseHeaders});
