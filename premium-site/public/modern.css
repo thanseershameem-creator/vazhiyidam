@@ -66,3 +66,41 @@ h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.08; }
 
 /* Menu items without a verified photo show a labelled placeholder */
 .menu-thumb-empty { width: 112px; height: 96px; border-radius: 10px; flex-shrink: 0; }
+
+/* ===== Premium theme ===== */
+.site-header { border-bottom: 1px solid #e9b44433; }
+.menu-section {
+  background: radial-gradient(900px 460px at 88% -8%, #e9b44412, transparent 60%), linear-gradient(180deg, #123424 0%, #0d2a1c 100%);
+  color: var(--paper);
+}
+.menu-section h2, .menu-section h3 { color: var(--paper); }
+.menu-section .eyebrow { color: var(--gold); }
+.menu-section .section-heading > p { color: #c9d1c3; }
+.menu-section .search-box input { background: #ffffff0d; color: var(--paper); border: 1px solid #ffffff26; }
+.menu-section .search-box input::placeholder { color: #9aa597; }
+.menu-section .category-filters button { background: #ffffff0d; color: var(--paper); border: 1px solid #ffffff26; }
+.menu-section .category-filters button.active,
+.menu-section .category-filters button[aria-pressed="true"] { background: linear-gradient(180deg, #f0c25a, var(--gold)); color: var(--ink); border-color: transparent; font-weight: 700; }
+.menu-section .menu-item {
+  background: linear-gradient(180deg, #1a4130 0%, #123123 100%);
+  border: 1px solid #e9b44428; border-radius: 20px; box-shadow: 0 22px 44px -26px #000c;
+  color: var(--paper);
+}
+.menu-section .menu-item:hover { border-color: #e9b44466; }
+.menu-section .menu-item h3 { color: var(--paper); font-size: 1.12rem; }
+.menu-section .menu-item p[lang] { color: #d9b564; }
+.menu-section .menu-description { color: #b9c2b4; }
+.menu-section .menu-thumb { border-radius: 14px; box-shadow: 0 12px 26px -14px #000; }
+.menu-section .item-price { font-family: var(--serif); color: var(--gold); font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; }
+.menu-section .add-button { background: var(--gold); color: var(--ink); border: 0; font-weight: 700; }
+.menu-section .add-button:hover { background: #f0c25a; }
+.menu-section .buy-button { background: transparent; color: var(--paper); border: 1px solid #e9b44470; }
+.menu-section .buy-button:hover { border-color: var(--gold); color: var(--gold); }
+.menu-section .button { background: transparent; color: var(--paper); border: 1px solid #e9b44470; }
+.menu-section .menu-thumb-placeholder { background: linear-gradient(145deg, #21493a, #173626); color: #e9c673; }
+.menu-section .menu-thumb-placeholder small { color: #b9c2b4; }
+
+/* Premium theme: action row wraps instead of pushing Save past the card edge */
+.menu-section .item-actions { flex-wrap: wrap; gap: 8px; }
+.menu-section .save-dish { color: #c9d1c3; min-width: 0; padding: 4px 2px; font-size: 12px; }
+.menu-section .save-dish[aria-pressed="true"] { color: var(--gold); }
