@@ -66,7 +66,7 @@
       "ml": "ചിക്കൻ ഊൺ",
       "category": "meals",
       "price": 11000,
-      "image": null,
+      "image": "assets/chicken-meals.jpg",
       "description": "A comforting Kerala meal, made for a proper break."
     },
     {
@@ -75,7 +75,7 @@
       "ml": "ബീഫ് ഊൺ",
       "category": "meals",
       "price": 14000,
-      "image": null,
+      "image": "assets/beef-meals.jpg",
       "description": "A comforting Kerala meal, made for a proper break."
     },
     {
@@ -84,7 +84,7 @@
       "ml": "നെയ്ചോറ്",
       "category": "meals",
       "price": 9000,
-      "image": null,
+      "image": "assets/ghee-rice.jpg",
       "description": "A comforting Kerala meal, made for a proper break."
     },
     {
@@ -93,7 +93,7 @@
       "ml": "ചോറും കറിയും",
       "category": "meals",
       "price": 6000,
-      "image": null,
+      "image": "assets/rice-and-curry.jpg",
       "description": "A comforting Kerala meal, made for a proper break."
     },
     {
@@ -139,7 +139,7 @@
       "ml": "ബീഫ് കറി",
       "category": "curries",
       "price": 11000,
-      "image": null,
+      "image": "assets/beef-curry.jpg",
       "description": "Rich, homestyle Kerala flavours to pair with your favourites."
     },
     {
@@ -157,7 +157,7 @@
       "ml": "ചിക്കൻ കറി",
       "category": "curries",
       "price": 10000,
-      "image": null,
+      "image": "assets/chicken-curry.jpg",
       "description": "Rich, homestyle Kerala flavours to pair with your favourites."
     },
     {
@@ -184,7 +184,7 @@
       "ml": "മുട്ടക്കറി",
       "category": "curries",
       "price": 4000,
-      "image": null,
+      "image": "assets/egg-curry.jpg",
       "description": "Rich, homestyle Kerala flavours to pair with your favourites."
     },
     {
@@ -193,7 +193,7 @@
       "ml": "മത്തി ഫ്രൈ",
       "category": "fish",
       "price": null,
-      "image": null,
+      "image": "assets/sardine-fry.jpg",
       "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant."
     },
     {
@@ -202,7 +202,7 @@
       "ml": "അയല ഫ്രൈ",
       "category": "fish",
       "price": null,
-      "image": null,
+      "image": "assets/mackerel-fry.jpg",
       "description": "Kerala-style seafood. Availability and price are confirmed by the restaurant."
     },
     {
@@ -247,7 +247,7 @@
       "ml": "അപ്പം",
       "category": "breakfast",
       "price": 1000,
-      "image": null,
+      "image": "assets/appam.jpg",
       "description": "Start your day with a Kerala breakfast favourite."
     },
     {
@@ -256,7 +256,7 @@
       "ml": "ഇടിയപ്പം",
       "category": "breakfast",
       "price": 1000,
-      "image": null,
+      "image": "assets/idiyappam.jpg",
       "description": "Start your day with a Kerala breakfast favourite."
     },
     {
