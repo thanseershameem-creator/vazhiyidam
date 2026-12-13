@@ -1,6 +1,6 @@
 // Vazhiyidam offline cache. Pages and the menu are network-first (fresh prices), assets are cache-first with background refresh.
-const VERSION = 'vzh-v2';
-const SHELL = ['./', 'index.html', 'styles.css', 'modern.css', 'app.js', 'features.js', 'catalog.json', 'manifest.webmanifest', 'assets/logo.webp', 'assets/fonts/fonts.css'];
+const VERSION = 'vzh-v3';
+const SHELL = ['./', 'index.html', 'styles.css', 'site.css', 'app.js', 'features.js', 'catalog.json', 'manifest.webmanifest', 'assets/logo.webp', 'assets/fonts/fonts.css'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
