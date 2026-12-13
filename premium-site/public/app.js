@@ -306,6 +306,7 @@ function requestKey(data) {
 
 async function start() {
   catalog = await fetch('catalog.json').then(response => response.json());
+  if (githubPages) $('#razorpay-option').hidden = true;
   catalog.items.forEach(item => { item.available = true; });
   items = new Map(catalog.items.map(item => [item.id, item]));
   const previous = stored(cartKey, null);
