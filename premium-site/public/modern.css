@@ -109,8 +109,7 @@ h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.1; }
 .site-footer { background: #ecebe4; color: var(--muted); border-top: 1px solid var(--line); }
 .site-footer a { color: var(--ink); }
 
-/* Dialogs and small surfaces */
-.nav-toggle { color: var(--ink); }
+
 
 /* Mobile: 16px gutter, no horizontal scroll */
 .container { padding-inline: 16px; }
@@ -126,24 +125,3 @@ h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.1; }
 .service-inner strong { color: var(--ink); }
 .service-inner span { color: var(--muted); }
 .hero .eyebrow { color: #bfe8cc; }
-
-/* Dark sections from the base styles become light so the charcoal text reads */
-.tracking-section, .qr-section { background: #ffffff; color: var(--ink); border-color: var(--line); }
-.tracking-section h2, .qr-section h2, .tracking-section h3, .qr-section h3 { color: var(--ink); }
-.tracking-section p, .qr-section p { color: var(--muted); }
-.tracking-section strong, .qr-section strong { color: var(--ink); }
-.tracking-card, .qr-card { background: var(--surface); border-color: var(--line); color: var(--ink); }
-.tracking-section .eyebrow, .qr-section .eyebrow, a.qr-download { color: var(--accent); }
-.tracking-section label.field, .tracking-section .field { color: var(--ink); }
-.site-footer { background: #ecebe4; color: var(--muted); }
-.tracking-section li, .tracking-card li { color: var(--ink); }
-.tracking-card .form-note, .form-note { color: var(--muted); }
-
-/* Dish slider sits on a dark panel: keep its text light */
-.dish-slide-copy h3 { color: #ffffff; }
-.dish-slide-copy .eyebrow { color: #bfe8cc; }
-.dish-slide-copy .item-price { color: #f1bd45; }
-.dish-slide-copy > p:not(.eyebrow):not([lang]) { color: #e6e9e2; }
-.dish-slide-copy > p[lang="ml"] { color: #f1bd45; }
-.slider-buttons button { color: #ffffff; border-color: #ffffff66; }
-.privacy-content h2 { color: var(--ink); }
