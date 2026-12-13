@@ -3,7 +3,6 @@
   "outputDirectory": "public",
   "functions": {
     "api/[...route].mjs": {
-      "runtime": "nodejs24.x",
       "maxDuration": 30,
       "includeFiles": "netlify/database/migrations/**/*.sql"
     }
