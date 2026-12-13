@@ -10,6 +10,7 @@ Connect a Neon PostgreSQL database and add these Vercel environment variables fo
 - `DATABASE_URL`: Neon pooled connection string.
 - `RAZORPAY_KEY_ID`: Razorpay API key ID (start with Test Mode).
 - `RAZORPAY_KEY_SECRET`: Razorpay API secret; never put this in browser code.
+- `RAZORPAY_WEBHOOK_SECRET`: webhook signing secret. Configure a Razorpay webhook for `payment.captured` at `/api/payment/webhook` after the domain is connected.
 - `STAFF_PASSWORD`: a private password with at least 16 random characters.
 
 The database schema is initialized automatically and retains customer rewards cards, order history, item snapshots, payment state and staff updates. The staff dashboard is available at `/staff.html`. Keep the password private and share it only with authorised restaurant staff.
