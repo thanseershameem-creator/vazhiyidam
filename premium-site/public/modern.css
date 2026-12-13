@@ -177,3 +177,71 @@ h1 { font-variation-settings: "opsz" 144; }
 .site-footer span, .site-footer p, .site-footer small { color: var(--on-dark-muted); }
 .site-footer a { color: var(--on-dark); }
 .visit-section a:not(.button) { color: var(--bronze); }
+
+/* ===== Modern minimal luxury pass =====
+   Fewer borders and shadows, more air, thinner display type, small tracked labels,
+   square-cut buttons, gold only as a hairline or a single accent. */
+:root {
+  --radius-lg: 12px;
+  --radius-md: 8px;
+  --shadow-soft: 0 1px 0 #0f22190d;
+  --shadow-lift: 0 18px 40px -28px #0f221966;
+  --line: #0f221921;
+  --line-gold: #b8914f40;
+}
+body { font-weight: 400; letter-spacing: .005em; }
+h1, h2 { font-weight: 400; letter-spacing: -0.025em; }
+h3 { font-weight: 500; }
+h1 { font-size: clamp(48px, 6vw, 84px); line-height: 1.02; }
+h2 { font-size: clamp(34px, 3.6vw, 52px); }
+.eyebrow { font-size: 10.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+.section-heading > p { font-weight: 400; }
+
+/* Buttons: square-cut, thin, no lift */
+.button, .add-button, .buy-button, .header-order, .menu-section .button { border-radius: 2px; letter-spacing: .02em; font-weight: 600; }
+.button:hover, .add-button:hover { transform: none; box-shadow: none; }
+.header-order, .button.gold { box-shadow: none; }
+.hero .button.glass { border-radius: 2px; }
+
+/* Header: lighter, hairline only */
+.site-header { background: #f8f4ecf7; border-bottom: 1px solid var(--line-gold); }
+.main-nav a { font-weight: 500; font-size: 13px; letter-spacing: .02em; }
+.main-nav a:hover { background: transparent; color: var(--bronze); }
+
+/* Hero: lighter wash, more photo */
+.hero-shade { background: linear-gradient(90deg, #082419e6 0%, #08241994 44%, #0824190d 82%), linear-gradient(0deg, #08241980, transparent 38%); }
+.hero h1 { font-weight: 300; }
+.hero h1 em { font-weight: 300; }
+.hero-description { font-size: 15px; font-weight: 400; }
+
+/* Info strip: flat */
+.service-strip { border-bottom: 1px solid var(--line); }
+
+/* Favourites and menu: flat cards, divider rhythm instead of boxes */
+.feature-card { border: 0; background: var(--warm-white); box-shadow: none; }
+.feature-card:hover { box-shadow: var(--shadow-lift); }
+.menu-section .menu-item { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 18px 0; margin-bottom: 0; }
+.menu-section .menu-item:hover { background: transparent; box-shadow: none; transform: none; }
+.menu-section .menu-thumb { border-radius: 4px; }
+.menu-section .item-price { font-weight: 500; font-size: 1.15rem; }
+.menu-section .category-filters button { border-radius: 2px; border-color: var(--line); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; font-weight: 600; }
+.menu-section .category-filters button.active,
+.menu-section .category-filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
+.menu-section .search-box input { border-radius: 2px; border-color: var(--line); }
+.menu-section .add-button { background: transparent; color: var(--emerald); border: 1px solid var(--emerald); }
+.menu-section .add-button:hover { background: var(--emerald); color: var(--on-dark); }
+.menu-section .buy-button, .menu-section .button:not(.gold) { border-color: var(--line); }
+
+/* Dark panels: keep them, lose the frames */
+.dish-slider { border: 0; box-shadow: none; border-radius: 4px; }
+.reward-steps li, .example { border-radius: 4px; border-color: #d8b57a33; }
+.step-no { border-radius: 2px; width: 2rem; height: 2rem; font-size: 14px; }
+
+/* Tracking, QR, visit: hairlines not boxes */
+.tracking-card, .qr-card { border: 0; background: var(--ivory); border-radius: 4px; }
+.qr-card { box-shadow: none; }
+.visit-card { border: 0; border-top: 1px solid var(--line-gold); border-radius: 0; background: transparent; padding-top: 28px; }
+
+/* Footer: quiet */
+.site-footer { border-top: 0; }
+.site-footer .brand small { letter-spacing: .2em; }
