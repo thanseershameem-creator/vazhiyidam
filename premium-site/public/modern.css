@@ -63,3 +63,6 @@ h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.08; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Menu items without a verified photo show a labelled placeholder */
+.menu-thumb-empty { width: 112px; height: 96px; border-radius: 10px; flex-shrink: 0; }
