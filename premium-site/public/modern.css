@@ -291,3 +291,9 @@ h2 { font-size: clamp(34px, 3.6vw, 52px); }
 
 .reserve-grid h2 { margin-bottom: 18px; }
 .reserve-grid > div:first-child > p:not(.eyebrow) { margin-top: 0; }
+
+/* Tap targets: slideshow dots get a 24px hit area; the visible dot is drawn inside it */
+.slide-dots button { position: relative; width: 24px; height: 24px; min-width: 24px; padding: 0; border: 0; background: transparent; }
+.slide-dots button::before { content: ""; position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; transform: translate(-50%, -50%); box-sizing: border-box; border: 1px solid #aaa990; border-radius: 50%; background: transparent; transition: width .2s var(--ease), background .2s; }
+.slide-dots button[aria-current="true"] { width: 30px; }
+.slide-dots button[aria-current="true"]::before { width: 30px; border-color: var(--gold); border-radius: 9px; background: var(--gold); }
