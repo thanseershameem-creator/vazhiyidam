@@ -138,13 +138,18 @@ export async function handle(request, context = {}) {
     }
     const ip = hash(context.ip || request.headers.get('x-nf-client-connection-ip') || 'local');
     if (route === '/api/catalog' && request.method === 'GET') {
+      if (process.env.VERCEL && !process.env.DATABASE_URL) {
+        return Response.json({ ...catalog, settings }, { headers: { ...responseHeaders, 'Cache-Control': 'public, max-age=15' } });
+      }
       const data = await transaction(async tx => ({ ...(await menu(tx)), settings }));
       return Response.json(data, { headers: { ...responseHeaders, 'Cache-Control': 'public, max-age=15' } });
     }
     if (route === '/api/status' && request.method === 'GET') {
-      await transaction(tx => tx.query('SELECT 1'));
-      return Response.json({ ready: Boolean(process.env.DATABASE_URL && process.env.STAFF_PASSWORD?.length >= 12), staffConfigured: Boolean(process.env.STAFF_PASSWORD?.length >= 12), paymentConfigured: Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) }, { headers: responseHeaders });
+      const databaseConfigured = Boolean(process.env.DATABASE_URL);
+      if (databaseConfigured) await transaction(tx => tx.query('SELECT 1'));
+      return Response.json({ ready: databaseConfigured && Boolean(process.env.STAFF_PASSWORD?.length >= 12), databaseConfigured, staffConfigured: Boolean(process.env.STAFF_PASSWORD?.length >= 12), paymentConfigured: Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) }, { headers: responseHeaders });
     }
+    if (process.env.VERCEL && !process.env.DATABASE_URL) fail(503, 'The restaurant order database is not connected yet. Please try again later.');
     if (route === '/api/member' && request.method === 'GET') {
       const result = await transaction(async tx => {
         const member = await getMember(tx, request, false);
