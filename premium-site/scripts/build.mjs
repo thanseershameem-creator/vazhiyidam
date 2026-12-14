@@ -53,7 +53,13 @@ const rendered=template.replaceAll('<!--SCHEMA-->',JSON.stringify(schema).replac
 // One combined stylesheet for the home page: base styles, then the luxury layer, in the same order as before.
 const siteCss=(await fs.readFile(new URL('../public/styles.css',import.meta.url),'utf8'))+'\n'+(await fs.readFile(new URL('../public/modern.css',import.meta.url),'utf8'));
 await fs.writeFile(new URL('../public/site.css',import.meta.url),siteCss);
-await fs.writeFile(new URL('../public/index.html',import.meta.url),upgradeImages(rendered));
+// Inline the homepage stylesheets so the first paint needs no separate CSS download.
+// Font URLs are relative to assets/fonts/, so they are rewritten to resolve from the site root.
+const fontsCss=(await fs.readFile(new URL('../public/assets/fonts/fonts.css',import.meta.url),'utf8')).replace(/url\((['"]?)(?!data:|https?:|\/)/g,'url($1assets/fonts/');
+const inlineStyle=css=>{ if(css.includes('</style')) throw new Error('stylesheet contains </style'); return `<style>${css}</style>`; };
+const inlined=rendered.replace('<link rel="stylesheet" href="assets/fonts/fonts.css">',()=>inlineStyle(fontsCss)).replace('<link rel="stylesheet" href="site.css">',()=>inlineStyle(siteCss));
+if(/<link rel="stylesheet" href="(site\.css|assets\/fonts\/fonts\.css)">/.test(inlined)) throw new Error('a stylesheet link was not inlined');
+await fs.writeFile(new URL('../public/index.html',import.meta.url),upgradeImages(inlined));
 await fs.writeFile(new URL('../public/catalog.json',import.meta.url),JSON.stringify({...catalog,settings}));
 await fs.writeFile(new URL('../public/robots.txt',import.meta.url),`User-agent: *\nAllow: /\nDisallow: /staff.html\nDisallow: /api/\nSitemap: ${settings.siteUrl}/sitemap.xml\n`);
 await fs.writeFile(new URL('../public/sitemap.xml',import.meta.url),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${settings.siteUrl}/</loc></url><url><loc>${settings.siteUrl}/privacy.html</loc></url></urlset>`);
