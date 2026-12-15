@@ -17,9 +17,8 @@
   "delivery": {
     "enabled": true,
     "areas": [],
-    "feePaise": 0,
-    "freeAbovePaise": 20000,
-    "minimumPaise": 20000,
+    "feePaise": 2000,
+    "minimumPaise": 0,
     "estimate": "Confirmed by the restaurant",
     "radiusKm": 5
   },
@@ -28,5 +27,9 @@
     "pointsPerReward": 100,
     "rewardPaise": 5000
   },
-  "orderPhone": "919447341699"
+  "orderPhone": "919447341699",
+  "deliveryPartners": {
+    "swiggy": "",
+    "zomato": ""
+  }
 }

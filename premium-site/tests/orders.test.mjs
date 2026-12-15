@@ -33,8 +33,8 @@ test('catalog has the confirmed Kizhi price and delivery rules', async () => {
   const result = await user.call('catalog');
   assert.equal(result.status, 200);
   assert.equal(result.body.items.find(item => item.id === 'biriyanis-kizhi-biriyani').price, 13000);
-  assert.equal(result.body.settings.delivery.minimumPaise, 20000);
-  assert.equal(result.body.settings.delivery.feePaise, 0);
+  assert.equal(result.body.settings.delivery.minimumPaise, 0);
+  assert.equal(result.body.settings.delivery.feePaise, 2000);
   assert.equal(result.body.settings.delivery.radiusKm, 5);
 });
 test('a private card can be created and restored without exposing another card', async () => {
@@ -62,12 +62,14 @@ test('server prices defeat forged prices and invalid quantities', async () => {
   assert.equal((await user.call('quote', pickup({ items: [{ id: 'beverages-tea', quantity: 1 }, { id: 'beverages-tea', quantity: 1 }] }))).status, 400);
   assert.equal((await user.call('quote', pickup({ items: [{ id: 'fish-sardine-fry', quantity: 1 }] }))).status, 409);
 });
-test('delivery enforces the minimum and is free on eligible orders', async () => {
-  assert.equal((await user.call('orders', pickup({ fulfillment: 'delivery', address: 'Test address in Chathanpara' }))).status, 400);
+test('delivery charges the flat fee on every order', async () => {
+  const small = await user.call('orders', pickup({ fulfillment: 'delivery', address: 'Test address in Chathanpara' }));
+  assert.equal(small.status, 201);
+  assert.equal(small.body.order.delivery_fee, 2000);
   const result = await user.call('orders', pickup({ fulfillment: 'delivery', address: 'Test address in Chathanpara', items: [{ id: 'biriyanis-kizhi-biriyani', quantity: 2 }] }));
   assert.equal(result.status, 201);
-  assert.equal(result.body.order.total, 26000);
-  assert.equal(result.body.order.delivery_fee, 0);
+  assert.equal(result.body.order.total, 28000);
+  assert.equal(result.body.order.delivery_fee, 2000);
   const rejected = await staff.call('staff/orders/' + result.body.order.id, { status: 'accepted', version: 1 }, 'PATCH');
   assert.equal(rejected.status, 400);
   const accepted = await staff.call('staff/orders/' + result.body.order.id, { status: 'accepted', areaConfirmed: true, estimate: '30 minutes', version: 1 }, 'PATCH');
