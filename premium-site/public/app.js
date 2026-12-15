@@ -181,7 +181,6 @@ function validateCheckout() {
   const raw = Object.fromEntries(new FormData(checkout));
   const phone = raw.phone.replace(/\D/g, '');
   if (phone.length < 10 || phone.length > 15 || !/^\+?[\d\s().-]+$/.test(raw.phone)) { setError($('#checkout-error'), 'Enter a valid WhatsApp phone number with 10 to 15 digits.'); checkout.elements.phone.focus(); return false; }
-  if (raw.fulfillment === 'delivery' && subtotal() < catalog.settings.delivery.minimumPaise) { setError($('#checkout-error'), 'Free delivery within 5 km requires a food subtotal of ₹200 or more. Please add dishes or choose pickup.'); return false; }
   if (raw.fulfillment === 'delivery' && raw.address.trim().length < 10) { setError($('#checkout-error'), 'Add your complete delivery address and a nearby landmark.'); checkout.elements.address.focus(); return false; }
   return true;
 }

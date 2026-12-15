@@ -82,7 +82,6 @@ async function quote(tx, data, member) {
   if (!integer(rewards, 0, maximum)) fail(409, 'Your available rewards have changed. Review your order.');
   const discount = rewards * 5000;
   let deliveryFee = data.fulfillment === 'pickup' ? 0 : settings.delivery.feePaise;
-  if (data.fulfillment === 'delivery' && settings.delivery.freeAbovePaise != null && subtotal >= settings.delivery.freeAbovePaise) deliveryFee = 0;
   return { items, subtotal, discount, deliveryFee, total: deliveryFee == null ? null : subtotal - discount + deliveryFee, redeemedPoints: rewards * 100, estimatedPoints: Math.floor((subtotal - discount) / settings.loyalty.paisePerPoint) };
 }
 async function orderView(tx, order, privateDetails = true) {
