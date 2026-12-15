@@ -28,5 +28,9 @@
     "pointsPerReward": 100,
     "rewardPaise": 5000
   },
-  "orderPhone": "919447341699"
+  "orderPhone": "919447341699",
+  "deliveryPartners": {
+    "swiggy": "",
+    "zomato": ""
+  }
 }
