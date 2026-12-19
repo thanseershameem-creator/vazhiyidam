@@ -226,7 +226,7 @@ async function openMember() {
     $('#member-intro').hidden = false;
     $('#member-content').hidden = true;
     $('.restore-details').hidden = true;
-    $('#member-intro').innerHTML = '<p>Earn 10 points for every ₹100 paid. Every 100 points gives ₹50 off a later bill. Vazhiyidam staff confirm points after payment.</p><p>This GitHub Pages menu does not store balances or order history. Ask for your balance on WhatsApp after a paid visit.</p><a class="button gold" target="_blank" rel="noopener" href="https://wa.me/' + catalog.settings.phone + '?text=' + encodeURIComponent('Hi Vazhiyidam, please confirm my rewards points balance.') + '">Ask about my points<span class="arrow-icon" aria-hidden="true"></span></a>';
+    $('#member-intro').innerHTML = '<p>Earn 10 points for every ₹100 paid. Every 100 points gives ₹50 off a later bill. Vazhiyidam staff confirm points after payment.</p><p>This menu does not store balances or order history. Ask for your balance on WhatsApp after a paid visit.</p><a class="button gold" target="_blank" rel="noopener" href="https://wa.me/' + catalog.settings.phone + '?text=' + encodeURIComponent('Hi Vazhiyidam, please confirm my rewards points balance.') + '">Ask about my points<span class="arrow-icon" aria-hidden="true"></span></a>';
     return;
   }
   try { await refreshMember(); } catch (error) { setError($('#member-error'), error.message); }
